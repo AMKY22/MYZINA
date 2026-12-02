@@ -437,6 +437,33 @@ footer{padding:5rem 1.5rem 3.5rem;text-align:center;background:#fff;border-top:2
 #choco_transfer_banner .close-banner{position:absolute;top:12px;right:14px;background:rgba(201,153,58,.12);border:none;color:var(--gold2);cursor:pointer;width:34px;height:34px;border-radius:50%;font-size:1rem;display:flex;align-items:center;justify-content:center;}
 [dir="rtl"] #choco_transfer_banner .close-banner{right:auto;left:14px;}
 </style>
+<!-- Meta Pixel / Dataset base code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '3381119602086135');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=3381119602086135&ev=PageView&noscript=1"/></noscript>
+<script>
+/* ViewContent - fires once when the page loads */
+fbq('track', 'ViewContent', {
+  value: 0.01,
+  currency: 'USD',
+});
+/* Contact - WhatsApp / phone / email links */
+document.addEventListener('click', function(e){
+  var a = e.target.closest && e.target.closest('a[href*="wa.me"], a[href^="tel:"], a[href^="mailto:"]');
+  if(a){ fbq('track', 'Contact'); }
+});
+</script>
+<!-- End Meta Pixel -->
 </head>
 <body>
 
@@ -1261,6 +1288,13 @@ function addToCart(){
   const ex=cart.find(x=>x.variantKey===vk);
   if(ex)ex.qty+=currentSel.qty;
   else cart.push({id:Date.now(),variantKey:vk,productId:p.id,name:p[currentLang]||p.fr,variantName:v[currentLang]||v.fr,variant:v.key,qty:currentSel.qty,price:up,originalPrice:v.prix_promo?v.prix:null});
+  fbq('track', 'AddToCart', {
+    value: 0.01,
+    currency: 'USD',
+    contents: [
+      { id: p.id }
+    ],
+  });
   confetti({particleCount:80,spread:90,origin:{y:.75},colors:['#c9993a','#e8c86d','#fff','#4a0404']});
   closeModal();updateCartUI();showNotif(currentLang==='fr'?'✓ Ajouté !':'✓ تمت الإضافة!');
 }
@@ -1329,6 +1363,10 @@ async function handleOrder(e){
     fd.set('Mode_Livraison',deliveryMode==='livraison'?'Livraison à domicile':'Retrait en boutique');
     const r=await fetch('https://formspree.io/f/xdaywjej',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(Object.fromEntries(fd.entries()))});
     if(r.ok){
+      fbq('track', 'Lead', {
+        value: 0.1,
+        currency: 'USD',
+      });
       confetti({particleCount:180,spread:130,origin:{y:.5},colors:['#c9993a','#e8c86d','#fff','#4a0404','#27ae60']});
       msg.innerHTML=`<span style="color:var(--burg);">${t.msg_ok}</span>`;
       cart=[];updateCartUI();e.target.reset();
@@ -1444,6 +1482,13 @@ function validateCoffret(){
   const boxLabel=`${t.recap_box_lbl} ${selectedBoxSize} ${box?box.label:''}`;
   const discInfo=discount>0?` (-${Math.round(discount*100)}%)`:'';
   cart.push({id:Date.now(),variantKey:`choco_box_${selectedBoxSize}_${Date.now()}`,productId:'choco_box',name:`🍫 ${boxLabel}${discInfo}`,variantName:itemsStr.length>80?itemsStr.slice(0,80)+'…':itemsStr,variant:`box_${selectedBoxSize}`,qty:1,price:priceTotal,originalPrice:discount>0?baseTotal:null,isChocoBox:true});
+  fbq('track', 'AddToCart', {
+    value: 0.01,
+    currency: 'USD',
+    contents: [
+      { id: 'choco_box' }
+    ],
+  });
   const banner=document.getElementById('choco_transfer_banner');
   banner.style.display='block';
   document.getElementById('banner_title_txt').textContent=t.banner_title_choco;
