@@ -1,0 +1,55 @@
+{
+  "slides": [
+    {
+      "image": "images/sablesbzaf.webp",
+      "alt": "Sablés",
+      "button_action": "products",
+      "fr": {
+        "eyebrow": "✨ Nouveauté",
+        "title": "Les Sablés <em>MyZina</em><br>8 Saveurs Inédites",
+        "desc": "Fondants, délicatement dorés, nos sablés artisanaux revisitent les grands classiques.",
+        "btn": "Découvrir les Sablés →"
+      },
+      "ar": {
+        "eyebrow": "✨ جديد",
+        "title": "سابلِي <em>ميزينا</em><br>8 نكهات حصرية",
+        "desc": "طري ومذهَّب بعناية، سابليناه يُعيد ابتكار الكلاسيكيات بلمسة يدوية.",
+        "btn": "اكتشف السابلِي ←"
+      }
+    },
+    {
+      "image": "images/Firefly_Gemini Flash_generer photo affiche bniwen sans ecritures 230901.webp",
+      "alt": "Chocolats",
+      "button_action": "chocolates",
+      "fr": {
+        "eyebrow": "🍫 Collection Exclusive",
+        "title": "Coffrets <em>Chocolats</em><br>Artisanaux",
+        "desc": "Composez votre box de 6 à 30 chocolats premium. 9 saveurs uniques, réductions jusqu'à -10%.",
+        "btn": "Composer mon Coffret →"
+      },
+      "ar": {
+        "eyebrow": "🍫 مجموعة حصرية",
+        "title": "علب <em>شوكولاتة</em><br>يدوية الصنع",
+        "desc": "صمّم علبتك من 6 إلى 30 شوكولاتة فاخرة. 9 نكهات فريدة وخصومات تصل إلى -10%.",
+        "btn": "صمّم علبتي ←"
+      }
+    },
+    {
+      "image": "images/makroutprestigo.webp",
+      "alt": "Prestige",
+      "button_action": "quality",
+      "fr": {
+        "eyebrow": "👑 Gamme Prestige",
+        "title": "L'Art de la <em>Pâtisserie</em><br>Algérienne",
+        "desc": "Amandes extra-fines, miel de montagne et finitions artisanales selon les traditions algériennes.",
+        "btn": "Notre Gamme Prestige →"
+      },
+      "ar": {
+        "eyebrow": "👑 مجموعة بريستيج",
+        "title": "فن <em>الحلويات</em><br>الجزائرية",
+        "desc": "لوز فاخر وعسل جبلي وتشطيبات يدوية حسب التقاليد الجزائرية.",
+        "btn": "مجموعة بريستيج ←"
+      }
+    }
+  ]
+}
