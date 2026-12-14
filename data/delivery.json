@@ -30,6 +30,13 @@
       "hidden": false
     },
     {
+      "name_fr": "Ruisseau",
+      "name_ar": "حي رويسو",
+      "price": 600,
+      "never_free": false,
+      "hidden": false
+    },
+    {
       "name_fr": "Le reste de la ville d'Alger ",
       "name_ar": "باقي مدينة الجزائر ",
       "price": 750,
