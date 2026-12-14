@@ -1,0 +1,56 @@
+{
+  "hide_box_step": true,
+  "ready_enabled": false,
+  "ready": [
+    {
+      "name_fr": "30 pieces ",
+      "size": 30,
+      "photo": "images/make this as a clean photo on a  858622 oxO_result.webp",
+      "price": 2250,
+      "hidden": false
+    }
+  ],
+  "custom_text_max": 40,
+  "types": [
+    {
+      "name_fr": "Boîte A",
+      "name_ar": "العلبة أ",
+      "price": 0,
+      "no_custom_text": false,
+      "custom_text_price": 0,
+      "hidden": false,
+      "colors": [
+        {
+          "name_fr": "Bordeaux",
+          "name_ar": "خمري",
+          "swatch": "#4a0404"
+        },
+        {
+          "name_fr": "Doré",
+          "name_ar": "ذهبي",
+          "swatch": "#c9993a"
+        }
+      ]
+    },
+    {
+      "name_fr": "Boîte B",
+      "name_ar": "العلبة ب",
+      "price": 0,
+      "no_custom_text": false,
+      "custom_text_price": 0,
+      "hidden": false,
+      "colors": [
+        {
+          "name_fr": "Blanc",
+          "name_ar": "أبيض",
+          "swatch": "#ffffff"
+        },
+        {
+          "name_fr": "Noir",
+          "name_ar": "أسود",
+          "swatch": "#111111"
+        }
+      ]
+    }
+  ]
+}
