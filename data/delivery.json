@@ -1,0 +1,11 @@
+{
+  "free_delivery_threshold": 5000,
+  "zones": [
+    {
+      "name_fr": "alger 16 ",
+      "price": 800,
+      "never_free": false,
+      "hidden": false
+    }
+  ]
+}
