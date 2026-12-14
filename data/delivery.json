@@ -2,15 +2,37 @@
   "free_delivery_threshold": 5000,
   "zones": [
     {
-      "name_fr": "16 Alger",
-      "name_ar": "16 الجزائر",
-      "price": 800,
+      "name_fr": "Bir Mourad Rais",
+      "name_ar": "بئر مراد رايس ",
+      "price": 600,
       "never_free": false,
       "hidden": false
     },
     {
-      "name_fr": "Garidi 1 et 2 ",
-      "price": 450,
+      "name_fr": "Kouba",
+      "name_ar": "القبة",
+      "price": 600,
+      "never_free": false,
+      "hidden": false
+    },
+    {
+      "name_fr": "Bir Khadem",
+      "name_ar": "بئر خادم ",
+      "price": 600,
+      "never_free": false,
+      "hidden": false
+    },
+    {
+      "name_fr": "Said Hamdine",
+      "name_ar": "سعيد حمدين",
+      "price": 600,
+      "never_free": false,
+      "hidden": false
+    },
+    {
+      "name_fr": "Le reste de la ville d'Alger ",
+      "name_ar": "باقي مدينة الجزائر ",
+      "price": 750,
       "never_free": false,
       "hidden": false
     }
