@@ -430,6 +430,14 @@ footer{padding:5rem 1.5rem 3.5rem;text-align:center;background:#fff;border-top:2
 .footer-contact-item{display:flex;align-items:flex-start;gap:8px;margin-bottom:.7rem;font-size:.95rem;color:var(--muted);}
 .footer-divider{height:1px;background:linear-gradient(90deg,transparent,rgba(74,4,4,.15),transparent);margin:0 auto 1.8rem;max-width:560px;}
 .footer-bottom{font-size:.85rem;color:rgba(120,80,40,.5);}
+.trust-ico{width:22px;height:22px;object-fit:contain;border-radius:4px;flex:none;}
+.footer-social{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;margin:0 auto 1.8rem;}
+.footer-social a{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;transition:transform .2s;}
+.footer-social a:hover{transform:translateY(-2px);}
+.footer-social img{width:42px;height:42px;object-fit:contain;border-radius:50%;display:block;}
+.footer-social .soc-pill{background:rgba(74,4,4,.08);border:1px solid rgba(74,4,4,.15);padding:8px 16px;border-radius:50px;font-size:.85rem;font-weight:700;color:var(--burg);}
+.recap-box-note{background:rgba(201,153,58,.14);border:1px solid rgba(201,153,58,.4);color:var(--gold);border-radius:12px;padding:.8rem 1rem;margin:0 0 1.1rem;font-size:.9rem;font-weight:700;line-height:1.5;}
+
 #choco_transfer_banner{display:none;background:linear-gradient(135deg,#3b1a08,#1a0a00);border:1.5px solid rgba(201,153,58,.4);border-radius:16px;padding:1.5rem 1.75rem;margin-bottom:2rem;color:var(--parchment);position:relative;}
 #choco_transfer_banner .banner-title{font-size:1.05rem;font-weight:900;color:var(--gold2);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:.6rem;display:flex;align-items:center;gap:8px;}
 [dir="rtl"] #choco_transfer_banner .banner-title{letter-spacing:0;}
@@ -744,6 +752,7 @@ document.addEventListener('click', function(e){
       </div>
     </div>
   </div>
+  <div class="footer-social" id="footer_social" style="display:none;"></div>
   <div class="footer-divider"></div>
   <div class="footer-bottom" data-key="footer_copy">© 2026 MyZina · Tous droits réservés · Pâtisserie Artisanale Algérienne</div>
 </footer>
@@ -858,6 +867,7 @@ document.addEventListener('click', function(e){
     <div class="recap-box">
       <h3 id="recap_title">🍫 Coffret</h3>
       <p class="recap-sub" data-key="recap_sub">Composition de votre box artisanale</p>
+      <div id="recap_box_note" class="recap-box-note" style="display:none;"></div>
       <div id="recap_list"></div>
       <div class="recap-total-block">
         <div class="recap-total-row">
@@ -899,7 +909,7 @@ document.addEventListener('click', function(e){
 
 <script>
 /* DATA — loaded from /data/*.json at start-up (edit them via the CMS, not here) */
-let TRANS={}, DELIVERY={zones:[]}, BOXES={types:[]}, CATALOG=[], CHOCO_DATA={fr:{},ar:{}}, SETTINGS={}, SLIDES=[], TRUST={fr:[],ar:[]};
+let TRANS={}, DELIVERY={zones:[]}, BOXES={types:[]}, CATALOG=[], CHOCO_DATA={fr:{},ar:{}}, SETTINGS={}, SLIDES=[], TRUST={fr:[],ar:[]}, SOCIALS={items:[]};
 const DATA_FILES=['settings','texts','trust','slides','products','chocolates','delivery','boxes'];
 function fmtNum(n,lang){const s=String(n);return lang==='ar'?s:s.replace(/\B(?=(\d{3})+(?!\d))/g,' ');}
 function fillTpl(str,lang){
@@ -919,6 +929,7 @@ async function loadData(){
   TRANS={};
   ['fr','ar'].forEach(l=>{TRANS[l]={};Object.entries(d.texts[l]).forEach(([k,v])=>{TRANS[l][k]=typeof v==='string'?fillTpl(v,l):v;});});
   TRUST=d.trust;SLIDES=d.slides.slides;CATALOG=d.products.products;
+  try{const sr=await fetch('data/socials.json',{cache:'no-cache'});SOCIALS=sr.ok?await sr.json():{items:[]};}catch(e){SOCIALS={items:[]};}
   ['fr','ar'].forEach(l=>{
     CHOCO_DATA[l]={
       chocolates:d.chocolates.chocolates.map(c=>({id:c.id,name:c['name_'+l]||c.name_fr,desc:c['desc_'+l]||c.desc_fr,img:c.img,price_per:c.price})),
@@ -962,6 +973,7 @@ function startApp(){
   renderBoxSizes();
   renderChocoCards();
   renderTrustBar();
+  renderSocials();
   updateSliderText();
   applyTranslations();
   if(SLIDES.length>1)startSlider();
@@ -985,10 +997,37 @@ function initScrollTop(){
   const btn=document.getElementById('scroll_top');
   window.addEventListener('scroll',()=>btn.classList.toggle('show',scrollY>500),{passive:true});
 }
+function renderSocials(){
+  const box=document.getElementById('footer_social');if(!box)return;
+  const list=((SOCIALS&&SOCIALS.items)||[]).filter(s=>s&&s.enabled&&s.url);
+  if(!list.length){box.style.display='none';box.innerHTML='';return;}
+  box.innerHTML=list.map(s=>{
+    const name=String(s.label||'').replace(/"/g,'&quot;');
+    const url=String(s.url).replace(/"/g,'&quot;');
+    const inner=s.icon?`<img src="${s.icon}" alt="${name}">`:`<span class="soc-pill">${s.label||''}</span>`;
+    return `<a href="${url}" target="_blank" rel="noopener noreferrer" aria-label="${name}" title="${name}">${inner}</a>`;
+  }).join('');
+  box.style.display='flex';
+}
+function boxSkippedNote(){
+  if(!BOXES.hide_box_step)return '';
+  const fr="📞 Le choix de la boîte (modèle et couleur) se fera avec notre équipe lors de l'appel de confirmation.";
+  const ar="📞 يتم اختيار العلبة (الشكل واللون) مع فريقنا أثناء مكالمة التأكيد.";
+  return currentLang==='ar'?(BOXES.skipped_note_ar||ar):(BOXES.skipped_note_fr||fr);
+}
 function renderTrustBar(){
   const t=TRANS[currentLang];
-  const tr=TRUST[currentLang]||TRUST.fr;const items=[...tr,...tr];
-  document.getElementById('trust_scroll').innerHTML=items.map(i=>`<div class="trust-item">${i}</div>`).join('');
+  const tr=TRUST[currentLang]||TRUST.fr;
+  const usePhoto=!!TRUST.use_photo_icons;
+  const icons=(TRUST.icons||[]).map(x=>(x&&typeof x==='object')?(x.image||x.icon||''):(x||''));
+  const build=(txt,i)=>{
+    const src=usePhoto?icons[i]:'';
+    if(!src)return `<div class="trust-item">${txt}</div>`;
+    const clean=String(txt).replace(/^\s*<span[^>]*>[^<\p{L}\p{N}]*<\/span>/u,'').replace(/^[^\p{L}\p{N}<]+/u,'').trim();
+    return `<div class="trust-item"><img class="trust-ico" src="${src}" alt="" onerror="this.style.display='none'">${clean||txt}</div>`;
+  };
+  const one=tr.map(build);
+  document.getElementById('trust_scroll').innerHTML=[...one,...one].join('');
 }
 function sliderGo(idx){
   const N=SLIDES.length||1;sliderIndex=(idx+N)%N;
@@ -1604,6 +1643,7 @@ function renderRecap(){
   });
   document.getElementById('recap_title').textContent=boxes.length>1?`🍫 ${boxes.length} ${t.recap_boxes_lbl}`:`🍫 ${t.recap_box_lbl} ${boxes[0].size} ${pl}`;
   document.getElementById('recap_list').innerHTML=html;
+  (()=>{const n=document.getElementById('recap_box_note'),m=boxSkippedNote();if(n){n.textContent=m;n.style.display=m?'block':'none';}})();
   document.getElementById('recap_orig_wrap').style.display=sav>0?'block':'none';
   if(sav>0){
     document.getElementById('recap_orig_val').textContent=`${orig.toLocaleString()} DA`;
