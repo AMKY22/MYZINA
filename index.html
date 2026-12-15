@@ -1426,7 +1426,7 @@ async function handleOrder(e){
         value: 0.1,
         currency: 'USD',
       });}catch(_){}
-      confetti({particleCount:180,spread:130,origin:{y:.5},colors:['#c9993a','#e8c86d','#fff','#4a0404','#27ae60']});
+      try{confetti({particleCount:180,spread:130,origin:{y:.5},colors:['#c9993a','#e8c86d','#fff','#4a0404','#27ae60']});}catch(_){}
       msg.innerHTML=`<span style="color:var(--burg);">${t.msg_ok}</span>`;
       cart=[];e.target.reset();
       document.getElementById('f_address').value='';document.getElementById('f_wilaya').value='';
