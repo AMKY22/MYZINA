@@ -1404,6 +1404,11 @@ async function handleOrder(e){
   const t=TRANS[currentLang];
   if(cart.length===0){alert(t.cart_empty_alert);return;}
   const zone=getSelectedZone(),address=document.getElementById('f_address').value.trim();
+  if(deliveryMode==='livraison'&&(!zone||!address)){
+    alert(currentLang==='ar'?'يرجى اختيار الولاية وإدخال العنوان':'Veuillez choisir la wilaya et saisir l’adresse.');
+    document.getElementById(zone?'f_address':'f_wilaya').focus();
+    return;
+  }
   updateCartUI();
   const btn=document.getElementById('submit_btn'),btxt=document.getElementById('btn_text'),spin=document.getElementById('form_spinner'),msg=document.getElementById('form_msg');
   btn.disabled=true;btxt.textContent=t.btn_processing;spin.style.display='block';msg.innerHTML='';
@@ -1415,12 +1420,12 @@ async function handleOrder(e){
       fd.set('Adresse',address);
       fd.set('Frais_Livraison',`${lastShipping} DA`);
     }
-    const r=await fetch('https://formspree.io/f/xdaywjej',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(Object.fromEntries(fd.entries()))});
+    const r=await fetch('https://formspree.io/f/mbgyypjv',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(Object.fromEntries(fd.entries()))});
     if(r.ok){
-      fbq('track', 'Lead', {
+      try{fbq('track', 'Lead', {
         value: 0.1,
         currency: 'USD',
-      });
+      });}catch(_){}
       confetti({particleCount:180,spread:130,origin:{y:.5},colors:['#c9993a','#e8c86d','#fff','#4a0404','#27ae60']});
       msg.innerHTML=`<span style="color:var(--burg);">${t.msg_ok}</span>`;
       cart=[];e.target.reset();
