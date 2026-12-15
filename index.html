@@ -1433,9 +1433,10 @@ async function handleOrder(e){
       populateZones();updateCartUI();
       document.getElementById('choco_transfer_banner').style.display='none';
       setTimeout(()=>{msg.innerHTML='';},9000);
-    }else throw new Error('fail');
-  }catch{
-    msg.innerHTML=`<span style="color:#c0392b;">${t.msg_err}</span>`;
+    }else{let j={};try{j=await r.json();}catch(_){}console.error('Formspree error',r.status,j);const em=(j.errors&&j.errors.map(x=>x.message).join(' | '))||j.error||'';throw new Error('HTTP '+r.status+(em?' - '+em:''));}
+  }catch(err){
+    console.error(err);
+    msg.innerHTML=`<span style="color:#c0392b;">${t.msg_err}</span><br><small style="color:#888;">[${esc(String(err&&err.message||err))}]</small>`;
   }finally{
     btn.disabled=false;btxt.textContent=TRANS[currentLang].btn_confirm;spin.style.display='none';
   }
