@@ -504,7 +504,11 @@ n.queue=[];t=b.createElement(e);t.async=!0;
 t.src=v;s=b.getElementsByTagName(e)[0];
 s.parentNode.insertBefore(t,s)}(window, document,'script',
 'https://connect.facebook.net/en_US/fbevents.js');
-fbq('init', '3381119602086135');
+/* Stable anonymous visitor ID (improves Event Match Quality) */
+var MZ_VID;
+try{MZ_VID=localStorage.getItem('mz_vid');}catch(e){}
+if(!MZ_VID){MZ_VID='v'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);try{localStorage.setItem('mz_vid',MZ_VID);}catch(e){}}
+fbq('init', '3381119602086135', {external_id: MZ_VID, country: 'dz'});
 fbq('track', 'PageView');
 </script>
 <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=3381119602086135&ev=PageView&noscript=1"/></noscript>
@@ -1412,7 +1416,18 @@ async function handleOrder(e){
     }
     const r=await fetch('https://formspree.io/f/mbgyypjv',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(Object.fromEntries(fd.entries()))});
     if(r.ok){
-      try{fbq('track','Lead',{value:29,currency:'DZD'});}catch(_){}
+      try{
+        /* Advanced matching: the pixel hashes these before sending */
+        const ud={external_id:MZ_VID,country:'dz'};
+        let ph=String(fd.get('Telephone')||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'').replace(/^00/,'');
+        if(ph.startsWith('0'))ph='213'+ph.slice(1);
+        if(ph.length>=11)ud.ph=ph;
+        const nm=String(fd.get('Nom')||'').trim().toLowerCase().split(/\s+/);
+        if(nm[0])ud.fn=nm[0];
+        if(nm.length>1)ud.ln=nm.slice(1).join(' ');
+        fbq('init','3381119602086135',ud);
+        fbq('track','Lead',{value:29,currency:'DZD'});
+      }catch(_){}
       try{confetti({particleCount:180,spread:130,origin:{y:.5},colors:['#c9993a','#e8c86d','#fff','#4a0404','#27ae60']});}catch(_){}
       msg.innerHTML=`<span style="color:var(--burg);">${t.msg_ok}</span>`;
       cart=[];e.target.reset();
@@ -1587,6 +1602,7 @@ function ccChange(id,delta){
   if(nq<0)return;
   if(delta>0&&total>=bx.size){showChocoToast(TRANS[currentLang].choco_capacity_exceeded,true);return;}
   if(nq===0)delete bx.q[id];else bx.q[id]=nq;
+  if(delta>0&&!window.mzCustomized){window.mzCustomized=true;fbq('track','CustomizeProduct',{content_ids:['choco_box'],content_type:'product'});}
   const num=document.getElementById('ccnum_'+id);
   if(num){num.textContent=nq;num.classList.remove('bump');void num.offsetWidth;num.classList.add('bump');setTimeout(()=>num.classList.remove('bump'),200);}
   document.getElementById('cccard_'+id)?.classList.toggle('selected',nq>0);
