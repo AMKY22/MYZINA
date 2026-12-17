@@ -509,11 +509,6 @@ fbq('track', 'PageView');
 </script>
 <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=3381119602086135&ev=PageView&noscript=1"/></noscript>
 <script>
-/* ViewContent - fires once when the page loads */
-fbq('track', 'ViewContent', {
-  value: 0.01,
-  currency: 'USD',
-});
 /* Contact - WhatsApp / phone / email links */
 document.addEventListener('click', function(e){
   var a = e.target.closest && e.target.closest('a[href*="wa.me"], a[href^="tel:"], a[href^="mailto:"]');
@@ -1258,6 +1253,7 @@ window.openProductVariant=function(e,id,vi){e.stopPropagation();const p=CATALOG.
 window.openProduct=function(id){const p=CATALOG.find(x=>x.id===id);if(!p)return;currentSel={product:p,variantIndex:0,qty:5};openModal(p,0);};
 
 function openModal(p,si){
+  fbq('track','ViewContent',{value:2.9,currency:'DZD',content_type:'product',content_ids:[p.id],content_name:p.fr});
   document.getElementById('m_name').textContent=p[currentLang]||p.fr;
   document.getElementById('m_qty_val').value=5;
   buildVariantNav(p,si);
@@ -1336,13 +1332,7 @@ function addToCart(){
   const ex=cart.find(x=>x.variantKey===vk);
   if(ex)ex.qty+=currentSel.qty;
   else cart.push({id:Date.now(),variantKey:vk,productId:p.id,name:p[currentLang]||p.fr,variantName:v[currentLang]||v.fr,variant:v.key,qty:currentSel.qty,price:up,originalPrice:v.prix_promo?v.prix:null});
-  fbq('track', 'AddToCart', {
-    value: 0.01,
-    currency: 'USD',
-    contents: [
-      { id: p.id }
-    ],
-  });
+  fbq('track','AddToCart',{value:2.9,currency:'DZD',content_type:'product',content_ids:[p.id],contents:[{id:p.id,quantity:currentSel.qty}]});
   confetti({particleCount:80,spread:90,origin:{y:.75},colors:['#c9993a','#e8c86d','#fff','#4a0404']});
   closeModal();updateCartUI();showNotif(currentLang==='fr'?'✓ Ajouté !':'✓ تمت الإضافة!');
 }
@@ -1422,10 +1412,7 @@ async function handleOrder(e){
     }
     const r=await fetch('https://formspree.io/f/mbgyypjv',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(Object.fromEntries(fd.entries()))});
     if(r.ok){
-      try{fbq('track', 'Lead', {
-        value: 0.1,
-        currency: 'USD',
-      });}catch(_){}
+      try{fbq('track','Lead',{value:29,currency:'DZD'});}catch(_){}
       try{confetti({particleCount:180,spread:130,origin:{y:.5},colors:['#c9993a','#e8c86d','#fff','#4a0404','#27ae60']});}catch(_){}
       msg.innerHTML=`<span style="color:var(--burg);">${t.msg_ok}</span>`;
       cart=[];e.target.reset();
@@ -1680,13 +1667,7 @@ function validateCoffret(){
     cart.push({id:Date.now()+i,variantKey:`choco_box_${bx.size}_${Date.now()}_${i}`,productId:'choco_box',name:`🍫 ${boxLabel}${discInfo}`,variantName:[...parts,short].join(' · '),details:[...parts,itemsStr].join(' | '),variant:`box_${bx.size}`,qty:1,price:final,originalPrice:discount>0?base+extras:null,isChocoBox:true});
     totalAll+=final;lines.push(`${boxLabel} — ${final.toLocaleString()} DA<br><small style="opacity:.6;">${esc([...parts,itemsStr].join(' · '))}</small>`);
   });
-  fbq('track', 'AddToCart', {
-    value: 0.01,
-    currency: 'USD',
-    contents: [
-      { id: 'choco_box' }
-    ],
-  });
+  fbq('track','AddToCart',{value:2.9,currency:'DZD',content_type:'product',content_ids:['choco_box'],contents:[{id:'choco_box',quantity:boxes.length}]});
   finishCoffret(lines);
 }
 function spawnParticle(id){
