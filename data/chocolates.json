@@ -16,7 +16,7 @@
       "name_fr": "Perle Dorée",
       "desc_fr": "Noisette enrobée de chocolat croustillant.",
       "name_ar": "اللؤلؤة الذهبية",
-      "desc_ar": "بندق مكسو بشوكولاتة مقرمشة."
+      "desc_ar": "بندق مكسو بشوكولاطة مقرمشة."
     },
     {
       "id": "praline",
@@ -24,7 +24,7 @@
       "price": 100,
       "name_fr": "Chocolat Praliné",
       "desc_fr": "Praliné maison aux éclats d'amandes.",
-      "name_ar": "شوكولاتة برالين",
+      "name_ar": "شوكولاطة برالين",
       "desc_ar": "برالين بيتي بفتات لوز."
     },
     {
@@ -33,8 +33,8 @@
       "price": 100,
       "name_fr": "Menthe Fraîche Noir",
       "desc_fr": "Chocolat noir avec menthe fraîche.",
-      "name_ar": "شوكولاتة النعناع",
-      "desc_ar": "شوكولاتة داكنة بنعناع طازج."
+      "name_ar": "شوكولاطة النعناع",
+      "desc_ar": "شوكولاطة داكنة بنعناع طازج."
     },
     {
       "id": "caramel_sale",
@@ -60,8 +60,8 @@
       "price": 100,
       "name_fr": "Blanc Framboise",
       "desc_fr": "Chocolat blanc et coulis framboise.",
-      "name_ar": "شوكولاتة بيضاء بالتوت",
-      "desc_ar": "شوكولاتة بيضاء مع مربى توت."
+      "name_ar": "شوكولاطة بيضاء بالتوت",
+      "desc_ar": "شوكولاطة بيضاء مع مربى توت."
     },
     {
       "id": "noir_orange",
@@ -70,7 +70,7 @@
       "name_fr": "Noir & Orange",
       "desc_fr": "Chocolat noir et zeste d'orange.",
       "name_ar": "داكنة بالبرتقال",
-      "desc_ar": "شوكولاتة داكنة مع قشر برتقال."
+      "desc_ar": "شوكولاطة داكنة مع قشر برتقال."
     },
     {
       "id": "speculoos",
@@ -79,7 +79,7 @@
       "name_fr": "Spéculoos Caramel",
       "desc_fr": "Biscuit spéculoos et chocolat caramel.",
       "name_ar": "كراميل مقرمش",
-      "desc_ar": "بسكويت مقرمش بشوكولاتة كراميل."
+      "desc_ar": "بسكويت مقرمش بشوكولاطة كراميل."
     }
   ],
   "box_sizes": [

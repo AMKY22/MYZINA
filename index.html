@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" dir="ltr">
+<html lang="ar" dir="rtl" class="mz-loading">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
@@ -293,7 +293,6 @@ textarea{resize:vertical;min-height:100px;line-height:1.7;}
 [dir="rtl"] .add-cart-btn{font-family:'Cairo',serif;}
 .add-cart-btn:hover{background:var(--dark);}
 
-#page_choco{background:var(--choco-deep);min-height:100vh;}
 .choco-site-header{position:sticky;top:0;z-index:100;background:rgba(20,6,0,.97);backdrop-filter:blur(24px);border-bottom:1.5px solid rgba(201,153,58,.2);padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;}
 .choco-back-btn{display:flex;align-items:center;gap:8px;color:var(--gold2);font-weight:700;font-size:.9rem;text-transform:uppercase;letter-spacing:1px;cursor:pointer;background:none;border:none;min-height:44px;}
 [dir="rtl"] .choco-back-btn{letter-spacing:0;}
@@ -493,25 +492,138 @@ footer{padding:5rem 1.5rem 3.5rem;text-align:center;background:#fff;border-top:2
 .box-custom input{width:120px;text-align:center;font-size:1.2rem;font-weight:700;}
 .cz-add{padding:12px 22px;border-radius:50px;border:none;background:var(--gold);color:var(--choco-deep);font-weight:900;cursor:pointer;min-height:48px;}
 .recap-box-head{color:var(--gold2);font-weight:900;margin:1.1rem 0 .2rem;padding-bottom:.3rem;border-bottom:1px solid rgba(201,153,58,.3);}
+
+/* page stays hidden until the texts are loaded, so the wrong language never flashes */
+html.mz-loading body{visibility:hidden;}
+/* coffret builder, embedded at the top of the home page */
+header{padding:4.6rem 1rem 1.2rem;}
+header .logo-wrap{margin:0 auto;}
+header .divider-line{margin:.9rem 0 0;}
+#coffret{background:var(--choco-deep);border-bottom:2px solid rgba(201,153,58,.25);scroll-margin-top:0;}
+#coffret .choco-hero-strip{padding:1rem 1rem 0;}
+#coffret .choco-eyebrow{display:none;}
+[dir="rtl"] #coffret .choco-hero-strip h1 em{font-style:normal;}
+#coffret .choco-hero-strip h1{font-size:clamp(1.35rem,5vw,2.2rem);margin-bottom:.2rem;}
+#coffret .c-panels-wrap{padding-bottom:1rem;}
+#coffret .c-panel-title{margin:1rem 0;}
+#coffret .step1-cta{padding:0 0 1rem;}
+#coffret .box-grid{margin-bottom:1rem;}
+.main-nav{background:var(--burg);padding:.8rem 0;border-bottom:1px solid rgba(201,153,58,.2);}
+.main-nav nav{margin-top:0;}
+.order-embedded{background:var(--parchment);color:var(--ink);padding:1rem .8rem 1.5rem;border-radius:22px;margin-top:1rem;}
+.checkout-back{display:block;margin:0 auto 1rem;background:var(--choco-deep);}
+body.counter-on #wa_float,body.counter-on #scroll_top,body.counter-on #cart_bar{display:none;}
+/* sliding rows must lay out left-to-right, also in Arabic */
+[dir="rtl"] .promo-track,[dir="rtl"] .trust-scroll{direction:ltr;}
+[dir="rtl"] .promo-slide,[dir="rtl"] .trust-item{direction:rtl;}
+[dir="rtl"] #f_phone{direction:ltr;text-align:right;}
 </style>
-<!-- Meta Pixel / Dataset base code -->
+<!-- Meta Pixel (human-gated: PageView waits for a sign of a real visitor) -->
 <script>
-!function(f,b,e,v,n,t,s)
-{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-n.queue=[];t=b.createElement(e);t.async=!0;
-t.src=v;s=b.getElementsByTagName(e)[0];
-s.parentNode.insertBefore(t,s)}(window, document,'script',
-'https://connect.facebook.net/en_US/fbevents.js');
 /* Stable anonymous visitor ID (improves Event Match Quality) */
 var MZ_VID;
 try{MZ_VID=localStorage.getItem('mz_vid');}catch(e){}
 if(!MZ_VID){MZ_VID='v'+Date.now().toString(36)+Math.random().toString(36).slice(2,10);try{localStorage.setItem('mz_vid',MZ_VID);}catch(e){}}
-fbq('init', '3381119602086135', {external_id: MZ_VID, country: 'dz'});
-fbq('track', 'PageView');
 </script>
-<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=3381119602086135&ev=PageView&noscript=1"/></noscript>
+<!-- Human-Gated Meta Pixel (MTHD) -->
+<script>
+(function () {
+  // 1. Paste your Meta Pixel ID here (numbers only)
+  var PIXEL_ID = '3381119602086135';
+
+  // 2. Pages that should fire PageView straight away (thank-you / confirmation pages)
+  var INSTANT_PATHS = ['/thank-you', '/order-confirmation'];
+
+  // Safety check: do nothing if the Pixel ID hasn't been added
+  if (!/^\d+$/.test(PIXEL_ID)) {
+    if (window.console) console.warn('Human-Gated Meta Pixel: add your Pixel ID.');
+    return;
+  }
+
+  // Text editor preview (editor.html): no tracking at all
+  if (/[?&]edit=1/.test(window.location.search)) { window.fbq = function(){}; return; }
+
+  // Standard Meta pixel loader
+  !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+  n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+  n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}
+  (window, document,'script','https://connect.facebook.net/en_US/fbevents.js');
+
+  // Stop Meta's automatic events firing before the human check (must come before init)
+  fbq('set', 'autoConfig', false, PIXEL_ID);
+  fbq('init', PIXEL_ID, {external_id: MZ_VID, country: 'dz'});
+
+  var fired = false;
+  var moves = 0;
+  var timer = null;
+  var EVENTS = ['scroll', 'wheel', 'keydown', 'click', 'touchstart', 'mousemove'];
+  var OPTS = { passive: true, capture: true };
+
+  function firePixel() {
+    if (fired) return;
+    fired = true;
+    fbq('track', 'PageView');
+    cleanup();
+  }
+
+  function cleanup() {
+    EVENTS.forEach(function (evt) {
+      window.removeEventListener(evt, checkHuman, OPTS);
+    });
+    window.removeEventListener('focus', onFocus);
+    if (timer) clearTimeout(timer);
+  }
+
+  // Thank-you and confirmation pages: fire immediately, no gate
+  var path = window.location.pathname;
+  for (var i = 0; i < INSTANT_PATHS.length; i++) {
+    if (path.indexOf(INSTANT_PATHS[i]) === 0) {
+      firePixel();
+      return;
+    }
+  }
+
+  function scrolledPast80(e) {
+    var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+    if (y > 80) return true;
+    // Sites that scroll inside a container rather than the page itself
+    var t = e.target;
+    return !!(t && t.scrollTop > 80);
+  }
+
+  function checkHuman(e) {
+    if (fired) return;
+    if (e.type === 'scroll') {
+      if (scrolledPast80(e)) firePixel();
+    } else if (e.type === 'mousemove') {
+      moves++;
+      if (moves > 3) firePixel();
+    } else {
+      // wheel, keydown, click, touchstart
+      firePixel();
+    }
+  }
+
+  // Fallback: someone reading quietly on an active tab for 7 seconds
+  function startTimer() {
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(function () {
+      if (!fired && document.hasFocus && document.hasFocus()) firePixel();
+    }, 7000);
+  }
+
+  function onFocus() {
+    if (!fired) startTimer();
+  }
+
+  EVENTS.forEach(function (evt) {
+    window.addEventListener(evt, checkHuman, OPTS);
+  });
+  window.addEventListener('focus', onFocus);
+  startTimer();
+})();
+</script>
 <script>
 /* Contact - WhatsApp / phone / email links */
 document.addEventListener('click', function(e){
@@ -529,7 +641,7 @@ document.addEventListener('click', function(e){
 <button id="scroll_top" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Haut">↑</button>
 
 <div class="lang-switch">
-  <button class="lang-btn" id="lang_btn" onclick="toggleLang()">العربية</button>
+  <button class="lang-btn" id="lang_btn" onclick="toggleLang()">Français</button>
 </div>
 
 <header>
@@ -538,6 +650,102 @@ document.addEventListener('click', function(e){
     <img id="logo_header_img" src="assets/logo-header.png" alt="MyZina" class="logo-img">
   </div>
   <div class="divider-line"><span></span><span></span></div>
+</header>
+
+<!-- COFFRET BUILDER -->
+<div id="coffret">
+<div class="c-stepper">
+  <div class="c-stepper-inner">
+    <div class="c-step-item active" id="csi1"><div class="c-step-circle" id="csc1">1</div><span class="c-step-label" data-key="cs1_lbl">Format</span></div>
+    <div class="c-step-connector" id="csconn1"></div>
+    <div class="c-step-item" id="csi2"><div class="c-step-circle" id="csc2">2</div><span class="c-step-label" data-key="cs2_lbl">Chocolats</span></div>
+    <div class="c-step-connector" id="csconn2"></div>
+    <div class="c-step-item" id="csi3"><div class="c-step-circle" id="csc3">3</div><span class="c-step-label" data-key="cs_box_lbl">Boîte</span></div>
+    <div class="c-step-connector" id="csconn3"></div>
+    <div class="c-step-item" id="csi4"><div class="c-step-circle" id="csc4">4</div><span class="c-step-label" data-key="cs3_lbl">Récap</span></div>
+  </div>
+</div>
+<div class="choco-hero-strip">
+  <div class="choco-eyebrow" data-key="choco_eyebrow">Nouvelle Collection</div>
+  <h1 data-key="choco_h1">Composer mon<br><em>Coffret Chocolat</em></h1>
+  <p data-key="choco_hero_p">Sélectionnez votre format, puis choisissez vos chocolats artisanaux préférés.</p>
+</div>
+<div class="c-panels-wrap">
+  <div class="c-panel active" id="cpanel1">
+    <div class="c-panel-title"><h2 data-key="cp1_h2">Choisissez votre format</h2><p data-key="cp1_p">Chaque coffret est une expérience unique !</p></div>
+    <div class="box-grid" id="box_grid_container"></div>
+    <div class="plan-list" id="plan_list"></div>
+    <p class="c-err-msg" id="c_err1" data-key="c_err1">Veuillez sélectionner un format pour continuer.</p>
+    <div class="step1-cta"><button class="step1-next-btn" id="step1_next_btn" onclick="chocoGoToStep(2)" data-key="cp1_next">Choisir mes chocolats →</button></div>
+    <div class="rz-wrap" id="ready_first" style="display:none;"></div>
+  </div>
+  <div class="c-panel" id="cpanel2">
+    <div class="c-panel-title"><h2 data-key="cp2_h2">Choisissez vos chocolats</h2><p data-key="cp2_p">Appuyez sur + pour ajouter.</p></div>
+    <div class="box-tabs" id="box_tabs"></div>
+    <div class="rz-wrap" id="ready_pick" style="display:none;"></div>
+    <div class="choco-grid" id="choco_grid"></div>
+    <p class="c-err-msg" id="c_err2"></p>
+  </div>
+  <div class="c-panel" id="cpanel3">
+    <div class="c-panel-title"><h2 data-key="bx_h2">Choisissez votre boîte</h2><p data-key="bx_p"></p></div>
+    <div class="box-tabs" id="box_tabs3"></div>
+    <div class="bx-grid" id="bx_grid"></div>
+    <div class="bx-options" id="bx_options" style="display:none;"></div>
+    <p class="c-err-msg" id="c_err3"></p>
+    <div class="bx-actions">
+      <button class="c-cnt-back" onclick="chocoGoToStep(2)" data-key="bx_back">← Chocolats</button>
+      <button class="c-cnt-next" onclick="chocoGoToStep(4)" data-key="bx_next">Récap →</button>
+    </div>
+  </div>
+  <div class="c-panel" id="cpanel4">
+    <div class="c-panel-title"><h2 data-key="cp3_h2">Votre Coffret</h2><p data-key="cp3_p">Vérifiez votre sélection avant de valider.</p></div>
+    <div class="recap-box">
+      <h3 id="recap_title">🍫 Coffret</h3>
+      <p class="recap-sub" data-key="recap_sub">Composition de votre box artisanale</p>
+      <div id="recap_box_note" class="recap-box-note" style="display:none;"></div>
+      <div id="recap_list"></div>
+      <div class="recap-total-block">
+        <div class="recap-total-row">
+          <span class="recap-total-lbl" data-key="recap_total_lbl">Total Coffret</span>
+          <div style="text-align:right;">
+            <div id="recap_orig_wrap" style="display:none;"><span class="recap-orig-price" id="recap_orig_val">0 DA</span></div>
+            <span class="recap-total-price" id="recap_total_val">0 DA</span>
+          </div>
+        </div>
+        <div class="recap-disc-row" id="recap_disc_row" style="display:none;">
+          <span class="recap-disc-lbl" id="recap_disc_lbl">🎉 Réduction</span>
+          <span class="recap-disc-amt" id="recap_disc_amt">-0 DA</span>
+        </div>
+      </div>
+      <div class="recap-actions">
+        <button class="recap-validate-btn" onclick="validateCoffret()" data-key="recap_validate">🛒 Valider & Commander</button>
+        <button class="recap-edit-btn" onclick="chocoGoToStep(2)" data-key="recap_edit">← Modifier ma sélection</button>
+      </div>
+    </div>
+  </div>
+  <div class="c-panel" id="cpanel5">
+    <div class="order-embedded" id="checkout_slot">
+      <button type="button" class="c-cnt-back checkout-back" id="checkout_back" onclick="chocoGoToStep(4)" data-key="recap_edit">← Modifier ma sélection</button>
+    </div>
+  </div>
+</div>
+<div class="c-counter" id="c_counter" style="display:none;">
+  <div class="c-cnt-left">
+    <div class="c-cnt-nums">
+      <span class="c-cnt-big" id="cnt_big">0</span>
+      <span class="c-cnt-of" id="cnt_of">/ 0</span>
+    </div>
+    <div class="c-cnt-bar-wrap"><div class="c-cnt-fill" id="cnt_fill" style="width:0%"></div></div>
+    <div class="c-cnt-msg" id="cnt_msg">Sélectionnez vos chocolats</div>
+  </div>
+  <div class="c-cnt-right">
+    <button class="c-cnt-back" onclick="chocoGoToStep(1)" data-key="cnt_back">← Format</button>
+    <button class="c-cnt-next" id="cnt_next_btn" onclick="counterNext()" disabled>Suivant →</button>
+  </div>
+</div>
+</div>
+
+<div class="main-nav">
   <nav>
     <a onclick="scrollToAnchor('promo_slider_section')" data-key="nav0">Nouveautés</a>
     <a onclick="scrollToAnchor('produits')" data-key="nav1">Nos Créations</a>
@@ -545,7 +753,7 @@ document.addEventListener('click', function(e){
     <a onclick="scrollToAnchor('commande')" data-key="nav3">Commander</a>
     <a onclick="openChocoPage()" class="choco-nav-link" data-key="nav_choco">🍫 Coffrets Chocolats</a>
   </nav>
-</header>
+</div>
 
 <div class="trust-bar">
   <div class="trust-scroll" id="trust_scroll"></div>
@@ -599,7 +807,7 @@ document.addEventListener('click', function(e){
     <h3 class="reveal s1" style="color:var(--burg);" data-key="order_h3">Finaliser la Commande</h3>
     <p class="reveal s2" style="color:var(--muted);" data-key="order_sub">Récapitulatif et mode de livraison</p>
   </div>
-  <div class="order-container">
+  <div class="order-container" id="order_container">
 
     <div id="choco_transfer_banner">
       <button class="close-banner" onclick="document.getElementById('choco_transfer_banner').style.display='none'">✕</button>
@@ -690,7 +898,7 @@ document.addEventListener('click', function(e){
             <div class="form-row double">
               <div class="form-group">
                 <label for="f_name" data-key="lbl_name">Nom & Prénom *</label>
-                <input type="text" id="f_name" name="Nom" required placeholder="Ex: Amina Benali">
+                <input type="text" id="f_name" name="Nom" required placeholder="Ex: Amina Benali" data-ph-fr="Ex: Amina Benali" data-ph-ar="مثال: أمينة بن علي">
               </div>
               <div class="form-group">
                 <label for="f_phone" data-key="lbl_phone">Téléphone *</label>
@@ -709,7 +917,7 @@ document.addEventListener('click', function(e){
             </div>
             <div class="form-group" style="margin-bottom:1.2rem;">
               <label for="f_message" data-key="lbl_message">Demandes Spécifiques</label>
-              <textarea id="f_message" name="Message" placeholder="Personnalisation, souhaits particuliers..."></textarea>
+              <textarea id="f_message" name="Message" placeholder="Personnalisation, souhaits particuliers..." data-ph-fr="Personnalisation, souhaits particuliers..." data-ph-ar="تخصيص، طلبات خاصة..."></textarea>
             </div>
             <button type="submit" class="submit-btn" id="submit_btn">
               <span class="spinner" id="form_spinner"></span>
@@ -745,9 +953,9 @@ document.addEventListener('click', function(e){
       <div class="footer-contact-item">📧 <span id="ft_email">gateauxmyzina@gmail.com</span></div>
       <div class="footer-contact-item">💬 WhatsApp</div>
       <div style="margin-top:.7rem;display:flex;gap:7px;flex-wrap:wrap;">
-        <span style="background:rgba(74,4,4,.08);border:1px solid rgba(74,4,4,.15);padding:4px 11px;border-radius:50px;font-size:.72rem;font-weight:700;color:var(--burg);">🚚 Livraison Alger</span>
-        <span style="background:rgba(74,4,4,.08);border:1px solid rgba(74,4,4,.15);padding:4px 11px;border-radius:50px;font-size:.72rem;font-weight:700;color:var(--burg);">🏪 Retrait Boutique</span>
-        <span style="background:rgba(74,4,4,.08);border:1px solid rgba(74,4,4,.15);padding:4px 11px;border-radius:50px;font-size:.72rem;font-weight:700;color:var(--burg);">💳 Paiement à réception</span>
+        <span style="background:rgba(74,4,4,.08);border:1px solid rgba(74,4,4,.15);padding:4px 11px;border-radius:50px;font-size:.72rem;font-weight:700;color:var(--burg);" data-fr="🚚 Livraison Alger" data-ar="🚚 توصيل الجزائر">🚚 Livraison Alger</span>
+        <span style="background:rgba(74,4,4,.08);border:1px solid rgba(74,4,4,.15);padding:4px 11px;border-radius:50px;font-size:.72rem;font-weight:700;color:var(--burg);" data-fr="🏪 Retrait Boutique" data-ar="🏪 استلام من المحل">🏪 Retrait Boutique</span>
+        <span style="background:rgba(74,4,4,.08);border:1px solid rgba(74,4,4,.15);padding:4px 11px;border-radius:50px;font-size:.72rem;font-weight:700;color:var(--burg);" data-fr="💳 Paiement à réception" data-ar="💳 الدفع عند الاستلام">💳 Paiement à réception</span>
       </div>
     </div>
   </div>
@@ -809,104 +1017,10 @@ document.addEventListener('click', function(e){
   </div>
 </div>
 
-<!-- CHOCO PAGE -->
-<div class="page" id="page_choco">
-<header class="choco-site-header">
-  <button class="choco-back-btn" onclick="closeChocoPage()" data-key="choco_back">← Retour</button>
-  <div class="choco-header-logo-wrap">
-    <img id="logo_choco_img" src="assets/logo-choco.png" class="choco-header-logo-img" alt="MyZina">
-  </div>
-  <button class="lang-btn" onclick="toggleLang()" id="choco_lang_btn" style="font-size:.82rem;padding:9px 15px;min-height:42px;">العربية</button>
-</header>
-<div class="c-stepper">
-  <div class="c-stepper-inner">
-    <div class="c-step-item active" id="csi1"><div class="c-step-circle" id="csc1">1</div><span class="c-step-label" data-key="cs1_lbl">Format</span></div>
-    <div class="c-step-connector" id="csconn1"></div>
-    <div class="c-step-item" id="csi2"><div class="c-step-circle" id="csc2">2</div><span class="c-step-label" data-key="cs2_lbl">Chocolats</span></div>
-    <div class="c-step-connector" id="csconn2"></div>
-    <div class="c-step-item" id="csi3"><div class="c-step-circle" id="csc3">3</div><span class="c-step-label" data-key="cs_box_lbl">Boîte</span></div>
-    <div class="c-step-connector" id="csconn3"></div>
-    <div class="c-step-item" id="csi4"><div class="c-step-circle" id="csc4">4</div><span class="c-step-label" data-key="cs3_lbl">Récap</span></div>
-  </div>
-</div>
-<div class="choco-hero-strip">
-  <div class="choco-eyebrow" data-key="choco_eyebrow">Nouvelle Collection</div>
-  <h1 data-key="choco_h1">Composer mon<br><em>Coffret Chocolat</em></h1>
-  <p data-key="choco_hero_p">Sélectionnez votre format, puis choisissez vos chocolats artisanaux préférés.</p>
-</div>
-<div class="c-panels-wrap">
-  <div class="c-panel active" id="cpanel1">
-    <div class="c-panel-title"><h2 data-key="cp1_h2">Choisissez votre format</h2><p data-key="cp1_p">Chaque coffret est une expérience unique !</p></div>
-    <div class="box-grid" id="box_grid_container"></div>
-    <div class="plan-list" id="plan_list"></div>
-    <p class="c-err-msg" id="c_err1" data-key="c_err1">Veuillez sélectionner un format pour continuer.</p>
-    <div class="step1-cta"><button class="step1-next-btn" id="step1_next_btn" onclick="chocoGoToStep(2)" data-key="cp1_next">Choisir mes chocolats →</button></div>
-    <div class="rz-wrap" id="ready_first" style="display:none;"></div>
-  </div>
-  <div class="c-panel" id="cpanel2">
-    <div class="c-panel-title"><h2 data-key="cp2_h2">Choisissez vos chocolats</h2><p data-key="cp2_p">Appuyez sur + pour ajouter.</p></div>
-    <div class="box-tabs" id="box_tabs"></div>
-    <div class="rz-wrap" id="ready_pick" style="display:none;"></div>
-    <div class="choco-grid" id="choco_grid"></div>
-    <p class="c-err-msg" id="c_err2"></p>
-  </div>
-  <div class="c-panel" id="cpanel3">
-    <div class="c-panel-title"><h2 data-key="bx_h2">Choisissez votre boîte</h2><p data-key="bx_p"></p></div>
-    <div class="box-tabs" id="box_tabs3"></div>
-    <div class="bx-grid" id="bx_grid"></div>
-    <div class="bx-options" id="bx_options" style="display:none;"></div>
-    <p class="c-err-msg" id="c_err3"></p>
-    <div class="bx-actions">
-      <button class="c-cnt-back" onclick="chocoGoToStep(2)" data-key="bx_back">← Chocolats</button>
-      <button class="c-cnt-next" onclick="chocoGoToStep(4)" data-key="bx_next">Récap →</button>
-    </div>
-  </div>
-  <div class="c-panel" id="cpanel4">
-    <div class="c-panel-title"><h2 data-key="cp3_h2">Votre Coffret</h2><p data-key="cp3_p">Vérifiez votre sélection avant de valider.</p></div>
-    <div class="recap-box">
-      <h3 id="recap_title">🍫 Coffret</h3>
-      <p class="recap-sub" data-key="recap_sub">Composition de votre box artisanale</p>
-      <div id="recap_box_note" class="recap-box-note" style="display:none;"></div>
-      <div id="recap_list"></div>
-      <div class="recap-total-block">
-        <div class="recap-total-row">
-          <span class="recap-total-lbl" data-key="recap_total_lbl">Total Coffret</span>
-          <div style="text-align:right;">
-            <div id="recap_orig_wrap" style="display:none;"><span class="recap-orig-price" id="recap_orig_val">0 DA</span></div>
-            <span class="recap-total-price" id="recap_total_val">0 DA</span>
-          </div>
-        </div>
-        <div class="recap-disc-row" id="recap_disc_row" style="display:none;">
-          <span class="recap-disc-lbl" id="recap_disc_lbl">🎉 Réduction</span>
-          <span class="recap-disc-amt" id="recap_disc_amt">-0 DA</span>
-        </div>
-      </div>
-      <div class="recap-actions">
-        <button class="recap-validate-btn" onclick="validateCoffret()" data-key="recap_validate">🛒 Valider & Commander</button>
-        <button class="recap-edit-btn" onclick="chocoGoToStep(2)" data-key="recap_edit">← Modifier ma sélection</button>
-      </div>
-    </div>
-  </div>
-</div>
-<div class="c-counter" id="c_counter" style="display:none;">
-  <div class="c-cnt-left">
-    <div class="c-cnt-nums">
-      <span class="c-cnt-big" id="cnt_big">0</span>
-      <span class="c-cnt-of" id="cnt_of">/ 0</span>
-    </div>
-    <div class="c-cnt-bar-wrap"><div class="c-cnt-fill" id="cnt_fill" style="width:0%"></div></div>
-    <div class="c-cnt-msg" id="cnt_msg">Sélectionnez vos chocolats</div>
-  </div>
-  <div class="c-cnt-right">
-    <button class="c-cnt-back" onclick="chocoGoToStep(1)" data-key="cnt_back">← Format</button>
-    <button class="c-cnt-next" id="cnt_next_btn" onclick="counterNext()" disabled>Suivant →</button>
-  </div>
-</div>
-</div><!-- /page_choco -->
-
 <div class="choco-toast" id="choco_toast"></div>
 
 <script>
+window.confetti=window.confetti||function(){}; /* never block an order if the effect fails to load */
 /* DATA — loaded from /data/*.json at start-up (edit them via the CMS, not here) */
 let TRANS={}, DELIVERY={zones:[]}, BOXES={types:[]}, CATALOG=[], CHOCO_DATA={fr:{},ar:{}}, SETTINGS={}, SLIDES=[], TRUST={fr:[],ar:[]}, SOCIALS={items:[]};
 const DATA_FILES=['settings','texts','trust','slides','products','chocolates','delivery','boxes'];
@@ -921,9 +1035,11 @@ function fillTpl(str,lang){
     }
   });
 }
+const EDIT_PREVIEW=/[?&]edit=1/.test(location.search)&&window.parent!==window;
 async function loadData(){
   const res=await Promise.all(DATA_FILES.map(f=>fetch('data/'+f+'.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(f+'.json: HTTP '+r.status);return r.json();})));
   const d={};DATA_FILES.forEach((f,i)=>d[f]=res[i]);
+  if(EDIT_PREVIEW){const dr=window.parent.MZ_DRAFT||{};DATA_FILES.forEach(f=>{if(dr[f])d[f]=JSON.parse(JSON.stringify(dr[f]));});}
   SETTINGS=d.settings;DELIVERY=d.delivery;BOXES=d.boxes;
   TRANS={};
   ['fr','ar'].forEach(l=>{TRANS[l]={};Object.entries(d.texts[l]).forEach(([k,v])=>{TRANS[l][k]=typeof v==='string'?fillTpl(v,l):v;});});
@@ -949,22 +1065,65 @@ function applySettings(){
 }
 function renderSlider(){
   const track=document.getElementById('promo_track'),dots=document.getElementById('promo_dots');
-  track.innerHTML=SLIDES.map((s,i)=>{
+  /* a copy of the last slide sits before the first, and of the first after the last */
+  const N=SLIDES.length,order=SLIDES.map((s,i)=>i);
+  if(N>1){order.unshift(N-1);order.push(0);}
+  track.innerHTML=order.map(i=>{
+    const s=SLIDES[i];
     const act=s.button_action==='chocolates'?"openChocoPage()":`scrollToAnchor('${s.button_action==='quality'?'qualite':'produits'}')`;
-    return `<div class="promo-slide${i===0?' active':''}" id="pslide_${i}"><div class="promo-slide-inner"><div class="promo-img-side"><img src="${s.image}" alt="${s.alt||''}" onerror="this.style.display='none'"><div class="promo-img-overlay"></div></div><div class="promo-content-side"><div class="promo-eyebrow" data-s="eyebrow"></div><div class="promo-title" data-s="title"></div><p class="promo-desc" data-s="desc"></p><button class="promo-badge" onclick="${act}" data-s="btn"></button></div></div></div>`;
+    return `<div class="promo-slide${i===0?' active':''}" data-i="${i}"><div class="promo-slide-inner"><div class="promo-img-side"><img src="${s.image}" alt="${s.alt||''}" onerror="this.style.display='none'"><div class="promo-img-overlay"></div></div><div class="promo-content-side"><div class="promo-eyebrow" data-s="eyebrow"></div><div class="promo-title" data-s="title"></div><p class="promo-desc" data-s="desc"></p><button class="promo-badge" onclick="${act}" data-s="btn"></button></div></div></div>`;
   }).join('');
   dots.innerHTML=SLIDES.map((s,i)=>`<div class="promo-dot${i===0?' active':''}" onclick="sliderGo(${i})"></div>`).join('');
+  sliderIndex=0;sliderPos=N>1?1:0;placeSlider(false);
+  track.addEventListener('transitionend',e=>{if(e.target===track)snapSlider();});
 }
 
+let sliderPos=0;
+function placeSlider(animate){
+  const track=document.getElementById('promo_track');
+  track.style.transition=animate?'':'none';
+  track.style.transform=`translateX(-${sliderPos*100}%)`;
+  if(!animate){void track.offsetWidth;track.style.transition='';}
+}
+/* when resting on a copy, jump (invisibly) to the real slide */
+function snapSlider(){
+  const N=SLIDES.length;if(N<2)return;
+  if(sliderPos===0){sliderPos=N;placeSlider(false);}
+  else if(sliderPos===N+1){sliderPos=1;placeSlider(false);}
+}
 /* STATE */
-let currentLang='fr', cart=[], currentSel={product:null,variantIndex:0,qty:5};
+let currentLang='ar', cart=[], currentSel={product:null,variantIndex:0,qty:5};
 let chocoStep=1, plan=[], boxes=[], curBox=0;
 let sliderIndex=0, sliderTimer=null;
 let deliveryMode='livraison';
 let lastTotalFinal=0, lastShipping=0;
 
 /* INIT */
+/* Fonts chosen in Pages CMS (Réglages). Empty = the original design. An uploaded file wins over a Google Fonts name. */
+function applyFonts(){
+  let css='';
+  [['ar','rtl'],['fr','ltr']].forEach(([l,dir])=>{
+    const file=String(SETTINGS['font_'+l+'_file']||'').trim().replace(/^\//,'');
+    const name=String(SETTINGS['font_'+l+'_google']||'').replace(/[^A-Za-z0-9 ]/g,'').trim();
+    let family=name;
+    if(file){
+      family='MZFont_'+l;
+      css+=`@font-face{font-family:'${family}';src:url("${encodeURI(file)}");font-display:swap;}`;
+    }else if(name){
+      ['',':wght@400;700'].forEach(w=>{
+        const link=document.createElement('link');link.rel='stylesheet';
+        link.href='https://fonts.googleapis.com/css2?family='+name.replace(/ +/g,'+')+w+'&display=swap';
+        document.head.appendChild(link);
+      });
+    }
+    if(family)css+=`html[dir="${dir}"] body,html[dir="${dir}"] body *{font-family:'${family}',sans-serif !important;}`;
+  });
+  if(css){const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);}
+}
 function startApp(){
+  applyFonts();
+  currentLang=SETTINGS.default_lang==='fr'?'fr':'ar';
+  setDocLang();
   populateZones();
   renderSlider();
   renderProducts();
@@ -979,9 +1138,14 @@ function startApp(){
   initReveal();
   initScrollTop();
   updateCartUI();
+  chocoGoToStep(1,true);
+  new IntersectionObserver(e=>document.body.classList.toggle('counter-on',e[e.length-1].isIntersecting)).observe(document.getElementById('c_counter'));
+  document.documentElement.classList.remove('mz-loading');
 }
 document.addEventListener('DOMContentLoaded',()=>{
+  setTimeout(()=>document.documentElement.classList.remove('mz-loading'),4000);
   loadData().then(startApp).catch(err=>{
+    document.documentElement.classList.remove('mz-loading');
     console.error('MyZina data load failed',err);
     const g=document.getElementById('product_grid');
     if(g)g.innerHTML='<p style="grid-column:1/-1;text-align:center;padding:2rem;font-weight:700;">Le catalogue est momentanément indisponible. Veuillez actualiser la page ou nous contacter sur WhatsApp. / تعذر تحميل الكتالوج، أعد تحميل الصفحة.</p>';
@@ -1029,10 +1193,14 @@ function renderTrustBar(){
   document.getElementById('trust_scroll').innerHTML=[...one,...one].join('');
 }
 function sliderGo(idx){
-  const N=SLIDES.length||1;sliderIndex=(idx+N)%N;
-  document.getElementById('promo_track').style.transform=`translateX(-${sliderIndex*100}%)`;
+  const N=SLIDES.length;
+  if(N>1){
+    snapSlider();
+    sliderPos=idx+1;placeSlider(true);
+  }
+  sliderIndex=N?(idx+N)%N:0;
   document.querySelectorAll('.promo-dot').forEach((d,i)=>d.classList.toggle('active',i===sliderIndex));
-  document.querySelectorAll('.promo-slide').forEach((s,i)=>s.classList.toggle('active',i===sliderIndex));
+  document.querySelectorAll('.promo-slide').forEach(s=>s.classList.toggle('active',Number(s.dataset.i)===sliderIndex));
   clearInterval(sliderTimer);sliderTimer=setInterval(()=>sliderGo(sliderIndex+1),5500);
 }
 function sliderMove(dir){sliderGo(sliderIndex+dir);}
@@ -1049,40 +1217,62 @@ function applyTranslations(){
     if(t[k]) el.textContent=t[k];
   });
   document.querySelectorAll('[data-ph]').forEach(el=>{const v=t[el.getAttribute('data-ph')];if(v!==undefined)el.placeholder=v;});
+  document.querySelectorAll('[data-ar]').forEach(el=>{el.textContent=el.getAttribute('data-'+currentLang);});
+  document.querySelectorAll('[data-ph-ar]').forEach(el=>{el.placeholder=el.getAttribute('data-ph-'+currentLang);});
   applySettings();
 }
 function updateSliderText(){
-  SLIDES.forEach((s,i)=>{
-    const sl=document.getElementById('pslide_'+i);if(!sl)return;
-    const tx=s[currentLang]||s.fr||{};
+  document.querySelectorAll('.promo-slide').forEach(sl=>{
+    const s=SLIDES[Number(sl.dataset.i)],tx=s[currentLang]||s.fr||{};
     sl.querySelectorAll('[data-s]').forEach(el=>{el.innerHTML=tx[el.getAttribute('data-s')]||'';});
   });
 }
-function toggleLang(){
-  currentLang=currentLang==='fr'?'ar':'fr';
+function setDocLang(){
   const isAr=currentLang==='ar';
   document.documentElement.lang=currentLang;
   document.documentElement.dir=isAr?'rtl':'ltr';
-  const lbl=isAr?'Français':'العربية';
-  document.getElementById('lang_btn').textContent=lbl;
-  document.getElementById('choco_lang_btn').textContent=lbl;
+  document.getElementById('lang_btn').textContent=isAr?'Français':'العربية';
+}
+function toggleLang(){
+  currentLang=currentLang==='fr'?'ar':'fr';
+  setDocLang();
   renderProducts();renderBoxSizes();renderChocoCards();renderTrustBar();populateZones();renderBoxStep();
   applyTranslations();updateSliderText();updateCartUI();
-  if(chocoStep===4)renderRecap();
+  if(chocoStep>=4&&boxes.length)renderRecap();
 }
-function openChocoPage(){
-  document.getElementById('page_main').classList.remove('active');
-  document.getElementById('page_choco').classList.add('active');
-  chocoStep=1;plan=[];boxes=[];curBox=0;
-  renderBoxSizes();renderChocoCards();chocoGoToStep(1);
-  window.scrollTo(0,0);
+/* The builder lives on the home page. These buttons just scroll to it (the selection is kept). */
+function scrollToBuilder(){document.getElementById('coffret').scrollIntoView({behavior:'smooth'});}
+function openChocoPage(){scrollToBuilder();}
+function scrollToAnchor(id){
+  if(id==='commande'&&chocoStep===5)id='coffret';
+  const el=document.getElementById(id);if(el)el.scrollIntoView({behavior:'smooth'});
 }
-function closeChocoPage(){
-  document.getElementById('page_choco').classList.remove('active');
-  document.getElementById('page_main').classList.add('active');
-  window.scrollTo(0,0);
+/* The single order form moves into the builder for the last step, and back afterwards */
+let draftIds=[], checkoutTimer=null;
+function showCheckout(){
+  document.getElementById('checkout_slot').appendChild(document.getElementById('order_container'));
+  document.getElementById('checkout_back').style.display='';
+  chocoStep=5;updateStepper(5);scrollToBuilder();
 }
-function scrollToAnchor(id){const el=document.getElementById(id);if(el)el.scrollIntoView({behavior:'smooth'});}
+function leaveCheckout(){
+  document.getElementById('commande').appendChild(document.getElementById('order_container'));
+  document.getElementById('choco_transfer_banner').style.display='none';
+  cart=cart.filter(x=>!draftIds.includes(x.id));draftIds=[];
+  updateCartUI();
+}
+function updateStepper(step){
+  const hasBoxes=boxes.length?boxes.some(b=>getBoxTypes(b.size).length>0):getBoxTypes(0).length>0;
+  [1,2,3,4,5].forEach(i=>document.getElementById('cpanel'+i).classList.toggle('active',i===step));
+  [1,2,3,4].forEach(i=>{
+    document.getElementById('csi'+i).classList.toggle('active',i===step);
+    document.getElementById('csi'+i).classList.toggle('done',i<step);
+    document.getElementById('csc'+i).textContent=i<step?'✓':(!hasBoxes&&i===4?3:i);
+  });
+  [1,2,3].forEach(i=>document.getElementById('csconn'+i)?.classList.toggle('done',i<step));
+  document.getElementById('csi3').style.display=hasBoxes?'':'none';
+  document.getElementById('csconn3').style.display=hasBoxes?'':'none';
+  document.getElementById('c_counter').style.display=step===2?'grid':'none';
+}
 /* HELPERS */
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function loc(o,l=currentLang){return (o&&(o['name_'+l]||o.name_fr||o.name_ar))||'';}
@@ -1245,7 +1435,7 @@ function renderProducts(){
   }).join('');
   html+=`<div class="choco-promo-card reveal" onclick="openChocoPage()">
     <span class="choco-promo-new">${t.choco_promo_new}</span>
-    <div class="choco-promo-img"><img src="https://raw.githubusercontent.com/AMKY22/MYZINA/refs/heads/main/Firefly_Gemini%20Flash_generer%20photo%20affiche%20bniwen%20sans%20ecritures%20230901.png" alt="Chocolats"></div>
+    <div class="choco-promo-img"><img src="${esc(SETTINGS.choco_card_img||'images/Firefly_Gemini Flash_generer photo affiche bniwen sans ecritures 230901.webp')}" alt="Chocolats"></div>
     <div class="choco-promo-info"><h4>${t.choco_promo_title}</h4><p>${t.choco_promo_sub}</p><div class="choco-promo-cta">${t.choco_promo_cta}</div></div>
   </div>`;
   grid.innerHTML=html;
@@ -1395,6 +1585,7 @@ function showNotif(msg){
 /* ORDER SUBMIT */
 async function handleOrder(e){
   e.preventDefault();
+  if(EDIT_PREVIEW){alert('Editor preview: orders are not sent.');return;}
   const t=TRANS[currentLang];
   if(cart.length===0){alert(t.cart_empty_alert);return;}
   const zone=getSelectedZone(),address=document.getElementById('f_address').value.trim();
@@ -1431,6 +1622,12 @@ async function handleOrder(e){
       try{confetti({particleCount:180,spread:130,origin:{y:.5},colors:['#c9993a','#e8c86d','#fff','#4a0404','#27ae60']});}catch(_){}
       msg.innerHTML=`<span style="color:var(--burg);">${t.msg_ok}</span>`;
       cart=[];e.target.reset();
+      if(chocoStep===5){
+        draftIds=[];plan=[];boxes=[];curBox=0;
+        document.getElementById('checkout_back').style.display='none';
+        clearTimeout(checkoutTimer);
+        checkoutTimer=setTimeout(()=>{renderBoxSizes();renderChocoCards();chocoGoToStep(1,true);},9000);
+      }
       document.getElementById('f_address').value='';document.getElementById('f_wilaya').value='';
       populateZones();updateCartUI();
       document.getElementById('choco_transfer_banner').style.display='none';
@@ -1453,6 +1650,7 @@ function addPlan(size){
   const t=TRANS[currentLang];
   if(plan.length>=10){showChocoToast(t.plan_max,true);return;}
   plan.push(size);document.getElementById('c_err1').style.display='none';renderBoxSizes();
+  document.getElementById('step1_next_btn').scrollIntoView({behavior:'smooth',block:'nearest'});
   showChocoToast(`${t.recap_box_lbl} ${plan.length} · ${size} ${pieceLabel()}`,false);
 }
 function removePlan(i){plan.splice(i,1);if(i<boxes.length)boxes.splice(i,1);curBox=0;renderBoxSizes();}
@@ -1462,8 +1660,10 @@ function addCustomPlan(){
   if(isNaN(v)||v<c.min||v>c.max){showChocoToast(t.cz_err.replace('{min}',c.min).replace('{max}',c.max),true);return;}
   addPlan(v);
 }
-function chocoGoToStep(step){
+function chocoGoToStep(step,noScroll){
   const t=TRANS[currentLang];
+  clearTimeout(checkoutTimer);
+  if(chocoStep===5){leaveCheckout();chocoStep=4;}
   if(step>1&&!plan.length){document.getElementById('c_err1').style.display='block';return;}
   document.getElementById('c_err1').style.display='none';
   if(step>1)syncBoxes();
@@ -1496,22 +1696,13 @@ function chocoGoToStep(step){
     renderChocoCards();
   }
   chocoStep=step;
-  [1,2,3,4].forEach(i=>{
-    document.getElementById('cpanel'+i).classList.toggle('active',i===step);
-    document.getElementById('csi'+i).classList.toggle('active',i===step);
-    document.getElementById('csi'+i).classList.toggle('done',i<step);
-    document.getElementById('csc'+i).textContent=i<step?'✓':(!hasBoxes&&i===4?3:i);
-  });
-  [1,2,3].forEach(i=>document.getElementById('csconn'+i)?.classList.toggle('done',i<step));
-  document.getElementById('csi3').style.display=hasBoxes?'':'none';
-  document.getElementById('csconn3').style.display=hasBoxes?'':'none';
-  document.getElementById('c_counter').style.display=step===2?'grid':'none';
-  window.scrollTo({top:0,behavior:'smooth'});
+  updateStepper(step);
+  if(!noScroll)scrollToBuilder();
 }
 /* READY BOXES — edited in data/boxes.json. A ready box is a pre-made assortment for one size. */
 const RZ_TXT={
   fr:{rz_heading:'Ou prenez un coffret prêt',rz_own_title:'Personnaliser mon coffret',rz_own_sub:'Je choisis mes chocolats',rz_choose:'Choisir ce coffret',rz_label:'Coffret prêt'},
-  ar:{rz_heading:'أو اختر علبة جاهزة',rz_own_title:'صمّم علبتك',rz_own_sub:'أختار الشوكولاتة بنفسي',rz_choose:'اختر هذه العلبة',rz_label:'علبة جاهزة'}
+  ar:{rz_heading:'أو اختر علبة جاهزة',rz_own_title:'صمّم علبتك',rz_own_sub:'أختار الشوكولاطة بنفسي',rz_choose:'اختر هذه العلبة',rz_label:'علبة جاهزة'}
 };
 function rzTxt(k){return TRANS[currentLang][k]||RZ_TXT[currentLang][k];}
 function getReadyBoxes(){
@@ -1566,7 +1757,7 @@ function finishCoffret(lines){
   updateCartUI();
   confetti({particleCount:160,spread:130,origin:{y:.6},colors:['#c9993a','#e8c86d','#1a0a00','#27ae60']});
   showChocoToast(t.choco_added,false);
-  setTimeout(()=>{closeChocoPage();setTimeout(()=>document.getElementById('commande').scrollIntoView({behavior:'smooth'}),400);},1500);
+  checkoutTimer=setTimeout(showCheckout,900);
 }
 
 function renderBoxSizes(){
@@ -1630,7 +1821,7 @@ function updateCounter(){
 function counterNext(){
   if(boxes.every(b=>boxTotal(b)===b.size)){chocoGoToStep(3);return;}
   const n=boxes.length;
-  for(let k=1;k<=n;k++){const i=(curBox+k)%n;if(boxTotal(boxes[i])!==boxes[i].size){switchBox(i);window.scrollTo({top:0,behavior:'smooth'});return;}}
+  for(let k=1;k<=n;k++){const i=(curBox+k)%n;if(boxTotal(boxes[i])!==boxes[i].size){switchBox(i);scrollToBuilder();return;}}
 }
 function renderRecap(){
   const t=TRANS[currentLang],pl=pieceLabel();
@@ -1668,6 +1859,7 @@ function validateCoffret(){
   if(boxes.some(b=>boxTotal(b)!==b.size||boxError(b))){chocoGoToStep(4);return;}
   coffretBusy=true;setTimeout(()=>coffretBusy=false,1600);
   const t=TRANS[currentLang],pl=pieceLabel();
+  cart=cart.filter(x=>!draftIds.includes(x.id));draftIds=[];
   let totalAll=0;const lines=[];
   boxes.forEach((bx,i)=>{
     const {ready,items,base,discount,chosen,extras,final}=getPricing(bx);
@@ -1680,7 +1872,8 @@ function validateCoffret(){
       if(chosen.custom)parts.push(`${t.bx_recap_text}: “${chosen.text}”`);
     }
     const short=itemsStr.length>80?itemsStr.slice(0,80)+'…':itemsStr;
-    cart.push({id:Date.now()+i,variantKey:`choco_box_${bx.size}_${Date.now()}_${i}`,productId:'choco_box',name:`🍫 ${boxLabel}${discInfo}`,variantName:[...parts,short].join(' · '),details:[...parts,itemsStr].join(' | '),variant:`box_${bx.size}`,qty:1,price:final,originalPrice:discount>0?base+extras:null,isChocoBox:true});
+    draftIds.push(Date.now()+i);
+    cart.push({id:draftIds[i],variantKey:`choco_box_${bx.size}_${Date.now()}_${i}`,productId:'choco_box',name:`🍫 ${boxLabel}${discInfo}`,variantName:[...parts,short].join(' · '),details:[...parts,itemsStr].join(' | '),variant:`box_${bx.size}`,qty:1,price:final,originalPrice:discount>0?base+extras:null,isChocoBox:true});
     totalAll+=final;lines.push(`${boxLabel} — ${final.toLocaleString()} DA<br><small style="opacity:.6;">${esc([...parts,itemsStr].join(' · '))}</small>`);
   });
   fbq('track','AddToCart',{value:2.9,currency:'DZD',content_type:'product',content_ids:['choco_box'],contents:[{id:'choco_box',quantity:boxes.length}]});

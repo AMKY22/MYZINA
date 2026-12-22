@@ -10,5 +10,11 @@
   "store_area_ar": "المرادية، الجزائر",
   "logo_header": "images/logo-header.png",
   "logo_footer": "images/logo-footer.png",
-  "logo_choco": "images/logo-choco.png"
+  "logo_choco": "images/logo-choco.png",
+  "default_lang": "ar",
+  "choco_card_img": "images/Firefly_Gemini Flash_generer photo affiche bniwen sans ecritures 230901.webp",
+  "font_ar_google": "",
+  "font_ar_file": "",
+  "font_fr_google": "",
+  "font_fr_file": ""
 }

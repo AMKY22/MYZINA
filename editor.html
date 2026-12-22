@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>MyZina – Text editor</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#1a0a00;color:#fdf8f0;height:100vh;height:100dvh;display:flex;flex-direction:column}
+#bar{display:flex;gap:6px;padding:8px;flex-wrap:wrap;align-items:center}
+button{font:inherit;font-weight:700;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid #c9993a;background:transparent;color:#e8c86d;cursor:pointer}
+button.on,button.main{background:#c9993a;color:#1a0a00}
+button:disabled{opacity:.4;cursor:default}
+#hint{font-size:.8rem;opacity:.75;padding:0 10px 6px}
+#site{flex:1;width:100%;border:0;background:#4a0404}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:flex-end;justify-content:center;z-index:5}
+.sheet.open{display:flex}
+.box{background:#fdf8f0;color:#1e0e00;width:100%;max-width:640px;max-height:90dvh;overflow:auto;border-radius:16px 16px 0 0;padding:16px}
+.box button{color:#4a0404;border-color:#4a0404}
+.box button.main{background:#4a0404;color:#fff}
+.item{border-bottom:1px solid #ddc;padding:10px 0}
+.name{font-size:.72rem;color:#7a5c3a;font-weight:700;text-transform:uppercase}
+label{display:block;font-size:.8rem;font-weight:700;margin-top:8px}
+textarea,input{width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid #c9993a;border-radius:8px;background:#fff;color:#1e0e00}
+textarea{min-height:64px;resize:vertical}
+.row{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
+p.note{font-size:.83rem;margin:8px 0;line-height:1.5}
+</style>
+</head>
+<body>
+<div id="bar">
+  <button id="mode" class="on">✏️ Editing</button>
+  <button id="lang">FR / ع</button>
+  <button id="all">All texts</button>
+  <button id="save" class="main" disabled>Save</button>
+</div>
+<div id="hint"></div>
+<iframe id="site" title="Website preview"></iframe>
+
+<div class="sheet" id="edit"><div class="box"><div id="fields"></div>
+  <p class="note">A new line in the box is a new line on the site. Keep codes like &lt;em&gt;…&lt;/em&gt; (gold words) and {phone} as they are.</p>
+  <div class="row"><button data-close>Cancel</button><button class="main" id="apply">OK</button></div>
+</div></div>
+
+<div class="sheet" id="list"><div class="box">
+  <div class="row" style="margin:0 0 8px"><button data-close>Close</button></div>
+  <input id="search" placeholder="Search a word…">
+  <div id="results"></div>
+</div></div>
+
+<div class="sheet" id="pub"><div class="box">
+  <form id="pubform">
+    <p class="note"><b>Publish to your website.</b> Paste your GitHub token. Make it at github.com → Settings → Developer settings → Fine-grained tokens: choose only the MYZINA repository, permission <b>Contents: Read and write</b>. Never share it.</p>
+    <label>Repository</label><input id="repo" value="AMKY22/MYZINA" autocomplete="username">
+    <label>Token</label><input id="token" type="password" autocomplete="current-password">
+    <p class="note" id="msg"></p>
+    <div class="row"><button type="button" data-close>Close</button><button type="button" id="download">Download files instead</button><button class="main" id="publish">Publish</button></div>
+  </form>
+</div></div>
+
+<script>
+(function(){
+const FILES=['texts','slides','trust','products','chocolates','delivery','settings','boxes'];
+const $=id=>document.getElementById(id), frame=$('site');
+let data={}, entries=[], editing=true, token='', open=[];
+const changes=new Map(); // "file|path" -> {file,path,old,value}
+
+const get=(o,path)=>path.reduce((a,k)=>a==null?a:a[k],o);
+function set(o,path,v){path.slice(0,-1).forEach((k,i)=>{if(o[k]==null)o[k]=typeof path[i+1]==='number'?[]:{};o=o[k];});o[path[path.length-1]]=v;}
+
+/* every editable text, as an Arabic + French pair */
+function buildEntries(){
+  const out=[];
+  const add=(file,name,fr,ar)=>{if(typeof get(data[file],fr)==='string'||typeof get(data[file],ar)==='string')out.push({file,name,fr,ar});};
+  const d=data;
+  Object.keys(d.texts.fr).forEach(k=>add('texts',k,['fr',k],['ar',k]));
+  d.slides.slides.forEach((s,i)=>['eyebrow','title','desc','btn'].forEach(f=>add('slides',`Banner ${i+1} – ${f}`,['slides',i,'fr',f],['slides',i,'ar',f])));
+  d.trust.fr.forEach((x,i)=>add('trust',`Scrolling strip ${i+1}`,['fr',i],['ar',i]));
+  d.products.products.forEach((p,i)=>{
+    add('products',`Product: ${p.fr}`,['products',i,'fr'],['products',i,'ar']);
+    (p.variants||[]).forEach((v,j)=>{
+      add('products',`${p.fr} – variant`,['products',i,'variants',j,'fr'],['products',i,'variants',j,'ar']);
+      (((v.ingredients||{}).fr)||[]).forEach((x,n)=>add('products',`${p.fr} – ingredient`,['products',i,'variants',j,'ingredients','fr',n],['products',i,'variants',j,'ingredients','ar',n]));
+    });
+  });
+  d.chocolates.chocolates.forEach((c,i)=>['name','desc'].forEach(f=>add('chocolates',`Chocolate: ${c.name_fr} – ${f}`,['chocolates',i,f+'_fr'],['chocolates',i,f+'_ar'])));
+  d.chocolates.box_sizes.forEach((b,i)=>['label','badge'].forEach(f=>add('chocolates',`Box of ${b.size} – ${f}`,['box_sizes',i,f+'_fr'],['box_sizes',i,f+'_ar'])));
+  d.delivery.zones.forEach((z,i)=>add('delivery',`Delivery zone ${i+1}`,['zones',i,'name_fr'],['zones',i,'name_ar']));
+  add('settings','Address',['address_fr'],['address_ar']);
+  add('settings','Shop area',['store_area_fr'],['store_area_ar']);
+  add('boxes','Box step message',['skipped_note_fr'],['skipped_note_ar']);
+  (d.boxes.types||[]).forEach((b,i)=>{add('boxes',`Box model ${i+1}`,['types',i,'name_fr'],['types',i,'name_ar']);(b.colors||[]).forEach((c,j)=>add('boxes','Box colour',['types',i,'colors',j,'name_fr'],['types',i,'colors',j,'name_ar']));});
+  return out;
+}
+
+/* which text did the person tap? */
+const plain=h=>new DOMParser().parseFromString(String(h).replace(/<br\s*\/?>/gi,' '),'text/html').body.textContent.replace(/\s+/g,'');
+function find(target){
+  const doc=frame.contentDocument, lang=doc.documentElement.lang==='fr'?'fr':'ar';
+  const chain=[];for(let el=target;el&&el!==doc.body&&chain.length<4;el=el.parentElement)chain.push(el);
+  for(const el of chain){
+    const key=el.getAttribute('data-key')||el.getAttribute('data-ph');
+    if(key){const e=entries.find(x=>x.file==='texts'&&x.name===key);if(e)return [e];}
+    const part=el.getAttribute('data-s'),slide=el.closest('.promo-slide');
+    if(part&&slide){const e=entries.find(x=>x.file==='slides'&&x.fr[1]===Number(slide.dataset.i)&&x.fr[3]===part);if(e)return [e];}
+  }
+  const list=entries.map(e=>{const raw=get(data[e.file],e[lang]);return {e,text:raw?plain(raw):''};}).filter(x=>x.text);
+  const re=t=>new RegExp('^'+t.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\{\w+\}/g,'.+?')+'$');
+  for(const el of chain){
+    const t=el.textContent.replace(/\s+/g,'');if(!t)continue;
+    const hit=list.filter(x=>re(x.text).test(t));
+    if(hit.length)return hit.slice(0,6).map(x=>x.e);
+  }
+  const t=(target.textContent||'').replace(/\s+/g,'');
+  if(t.length>300)return [];
+  return list.filter(x=>x.text.length>2&&t.includes(x.text)).sort((a,b)=>b.text.length-a.text.length).slice(0,4).map(x=>x.e);
+}
+
+function fieldsFor(list,box){
+  box.textContent='';
+  return list.map(e=>{
+    const item=document.createElement('div');item.className='item';
+    const name=document.createElement('div');name.className='name';name.textContent=e.name;item.appendChild(name);
+    const inputs={};
+    [['ar','العربية'],['fr','Français']].forEach(([l,title])=>{
+      const lb=document.createElement('label');lb.textContent=title;
+      const ta=document.createElement('textarea');ta.dir=l==='ar'?'rtl':'ltr';
+      ta.value=String(get(data[e.file],e[l])??'').replace(/<br\s*\/?>/gi,'\n');
+      inputs[l]={ta,start:ta.value};item.append(lb,ta);
+    });
+    box.appendChild(item);
+    return {e,inputs};
+  });
+}
+function commit(rows){
+  let n=0;
+  rows.forEach(({e,inputs})=>['ar','fr'].forEach(l=>{
+    const {ta,start}=inputs[l];if(ta.value===start)return;
+    const path=e[l],id=e.file+'|'+path.join('.');
+    const old=changes.has(id)?changes.get(id).old:get(data[e.file],path);
+    const value=ta.value.replace(/\n/g,'<br>');
+    set(data[e.file],path,value);
+    if(value===old)changes.delete(id);else changes.set(id,{file:e.file,path,old,value});
+    inputs[l].start=ta.value;n++;
+  }));
+  if(n){updateSave();reload();}
+}
+function updateSave(){$('save').disabled=!changes.size;$('save').textContent=changes.size?`Save (${changes.size})`:'Save';}
+
+/* preview */
+let restore=null;
+function reload(){
+  const w=frame.contentWindow;
+  restore={y:w.scrollY,lang:w.document.documentElement.lang};
+  w.location.reload();
+}
+frame.addEventListener('load',()=>{
+  const w=frame.contentWindow,doc=frame.contentDocument;
+  const stop=ev=>{
+    if(!editing)return;
+    ev.preventDefault();ev.stopImmediatePropagation();
+    if(ev.type!=='click')return;
+    const hit=find(ev.target);
+    if(!hit.length){$('hint').textContent='No editable text there. Try “All texts”.';return;}
+    open=fieldsFor(hit,$('fields'));$('edit').classList.add('open');
+  };
+  ['click','dblclick','mousedown','submit'].forEach(t=>doc.addEventListener(t,stop,true));
+  const wait=setInterval(()=>{
+    if(doc.documentElement.classList.contains('mz-loading'))return;
+    clearInterval(wait);
+    doc.querySelectorAll('.reveal').forEach(el=>el.classList.add('visible'));
+    if(restore){
+      if(restore.lang!==doc.documentElement.lang)w.toggleLang();
+      w.scrollTo({top:restore.y,behavior:'instant'});
+    }
+  },100);
+});
+
+function hint(){$('hint').textContent=editing?'Tap any text to change it. Press the ✏️ button to use the site normally (next step, popups…).':'Browsing: the site works normally. Press the button to edit again.';}
+$('mode').onclick=()=>{editing=!editing;$('mode').classList.toggle('on',editing);$('mode').textContent=editing?'✏️ Editing':'👆 Browsing';hint();};
+$('lang').onclick=()=>frame.contentWindow.toggleLang();
+$('apply').onclick=()=>{$('edit').classList.remove('open');commit(open);};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('.sheet').classList.remove('open'));
+
+/* all texts, with search */
+let listRows=[];
+function showList(){
+  commit(listRows);
+  const q=$('search').value.trim().toLowerCase();
+  const hit=entries.filter(e=>!q||[e.name,get(data[e.file],e.fr),get(data[e.file],e.ar)].join(' ').toLowerCase().includes(q)).slice(0,30);
+  listRows=fieldsFor(hit,$('results'));
+  $('results').querySelectorAll('textarea').forEach(t=>t.onchange=()=>commit(listRows));
+}
+$('all').onclick=()=>{listRows=[];showList();$('list').classList.add('open');};
+$('search').oninput=showList;
+
+/* publishing */
+$('save').onclick=()=>{$('msg').textContent='';$('pub').classList.add('open');};
+const b64=s=>{let bin='';new TextEncoder().encode(s).forEach(c=>bin+=String.fromCharCode(c));return btoa(bin);};
+const unb64=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+async function api(repo,file,options){
+  const r=await fetch(`https://api.github.com/repos/${repo}/contents/data/${file}.json`,{...options,cache:'no-store',headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json'}});
+  if(!r.ok)throw new Error(r.status===401?'The token is wrong or expired.':r.status===403||r.status===404?'The token has no write access to this repository.':'GitHub error '+r.status);
+  return r.json();
+}
+$('pubform').onsubmit=async ev=>{
+  ev.preventDefault();
+  token=$('token').value.trim()||token;
+  const repo=$('repo').value.trim(),msg=$('msg');
+  if(!token){msg.textContent='Paste your token first.';return;}
+  $('publish').disabled=true;msg.textContent='Publishing…';
+  try{
+    for(const file of [...new Set([...changes.values()].map(c=>c.file))]){
+      /* start from the newest version on GitHub, so edits made in Pages CMS are kept */
+      const cur=await api(repo,file),json=JSON.parse(unb64(cur.content));
+      const mine=[...changes.entries()].filter(([,c])=>c.file===file);
+      for(const [,c] of mine){
+        const now=get(json,c.path);
+        if(now!==c.old&&now!==c.value)throw new Error(`${file}.json was changed somewhere else. Copy your text, reload this page and edit again.`);
+        set(json,c.path,c.value);
+      }
+      await api(repo,file,{method:'PUT',body:JSON.stringify({message:`Text editor: update ${file}`,content:b64(JSON.stringify(json,null,2)+'\n'),sha:cur.sha})});
+      mine.forEach(([id])=>changes.delete(id));updateSave();
+    }
+    msg.textContent='✓ Published. The website updates in a minute or two.';
+  }catch(err){msg.textContent=err.message;}
+  $('publish').disabled=false;
+};
+$('download').onclick=()=>{
+  new Set([...changes.values()].map(c=>c.file)).forEach(f=>{
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data[f],null,2)+'\n'],{type:'application/json'}));a.download=f+'.json';a.click();
+  });
+  $('msg').textContent='Upload the downloaded files into the data folder on GitHub.';
+};
+window.addEventListener('beforeunload',e=>{if(changes.size)e.preventDefault();});
+
+Promise.all(FILES.map(f=>fetch(`data/${f}.json`,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(f);return r.json();}))).then(res=>{
+  FILES.forEach((f,i)=>data[f]=res[i]);
+  window.MZ_DRAFT=data;entries=buildEntries();hint();frame.src='index.html?edit=1';
+}).catch(()=>{$('hint').textContent='Could not load the texts. Open this page on your website (…/editor.html), not as a file.';});
+})();
+</script>
+</body>
+</html>
