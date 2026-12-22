@@ -3,8 +3,14 @@
 # NOTE: written from memory of the Pages CMS format — verify against https://pagescms.org/docs if a field looks wrong.
 
 media:
-  input: images
-  output: images
+  - name: images
+    input: images
+    output: images
+    extensions: [png, jpg, jpeg, webp, gif, svg]
+  - name: fonts
+    input: fonts
+    output: fonts
+    extensions: [ttf, otf, woff, woff2]
 
 content:
 
@@ -104,6 +110,18 @@ content:
     path: data/settings.json
     format: json
     fields:
+      - name: default_lang
+        label: "Langue affichée en premier / اللغة الأولى للموقع"
+        type: select
+        options:
+          values:
+            - { value: ar, label: "العربية (Arabe)" }
+            - { value: fr, label: Français }
+      - { name: choco_card_img, label: "Photo de la carte « Composer mon Coffret » (parmi les produits)", type: image }
+      - { name: font_ar_google, label: "Police arabe : nom Google Fonts (ex Tajawal) — vide = police actuelle", type: string }
+      - { name: font_ar_file, label: "Police arabe : votre fichier (remplace le nom Google)", type: file, options: { media: fonts } }
+      - { name: font_fr_google, label: "Police française : nom Google Fonts (ex Poppins) — vide = police actuelle", type: string }
+      - { name: font_fr_file, label: "Police française : votre fichier (remplace le nom Google)", type: file, options: { media: fonts } }
       - { name: site_title, label: Titre du site (onglet Google), type: string }
       - { name: meta_description, label: Description Google, type: text }
       - { name: phone_display, label: Téléphone affiché (ex +213 793 00 57 12), type: string }
