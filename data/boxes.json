@@ -1,12 +1,19 @@
 {
   "hide_box_step": true,
-  "ready_enabled": false,
+  "ready_enabled": true,
   "ready": [
     {
-      "name_fr": "30 pieces ",
-      "size": 30,
-      "photo": "images/make this as a clean photo on a  858622 oxO_result.webp",
-      "price": 2250,
+      "name_fr": "Box 22 pieces ",
+      "size": 22,
+      "photo": "images/Box 22 ready.webp",
+      "price": 2200,
+      "hidden": false
+    },
+    {
+      "name_fr": "Coeur 7 pieces ",
+      "size": 7,
+      "photo": "images/BOX HEART to convert_result.webp",
+      "price": 700,
       "hidden": false
     }
   ],
