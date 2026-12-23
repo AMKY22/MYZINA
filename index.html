@@ -618,6 +618,26 @@ body.counter-on #wa_float,body.counter-on #scroll_top,body.counter-on #cart_bar{
   .product-card:hover .pc-img,.choco-promo-card:hover .choco-promo-img img,.logo-img:hover{transform:none;}
   .product-card:active,.choco-promo-card:active,.box-card:active{transform:scale(.97);}
 }
+/* welcome screen, sale banner, coupon box */
+#mz_welcome{position:fixed;inset:0;z-index:99999;visibility:visible;overflow:auto;display:flex;padding:1.5em;text-align:center;font-family:'Cairo',sans-serif;}
+#mz_welcome .w-in{margin:auto;display:flex;flex-direction:column;align-items:center;gap:.9em;width:100%;max-width:22em;}
+#mz_welcome .w-logo{width:70%;max-height:7em;object-fit:contain;}
+#mz_welcome .w-photo{width:100%;max-height:12em;object-fit:cover;border-radius:1em;}
+#mz_welcome .w-title{font-size:1.5em;font-weight:900;line-height:1.3;}
+#mz_welcome .w-msg{color:#f5ead6;}
+#mz_welcome .w-gift{border:2px dashed;border-radius:1em;padding:.9em;width:100%;display:flex;flex-direction:column;align-items:center;gap:.4em;}
+#mz_welcome .w-code{font-size:1.7em;font-weight:900;letter-spacing:2px;color:#fff;direction:ltr;}
+#mz_welcome .w-small{font-size:.8em;opacity:.8;}
+#mz_welcome .w-copy{background:none;border:1px solid;border-radius:99px;color:inherit;font:inherit;font-size:.85em;padding:.4em 1.2em;cursor:pointer;}
+#mz_welcome .w-go{display:inline-block;border:none;border-radius:99px;font:inherit;font-weight:900;font-size:1.15em;padding:.8em 2em;color:#2d0202;text-decoration:none;cursor:pointer;}
+#mz_welcome .w-lang{background:none;border:none;color:inherit;font:inherit;font-size:.85em;text-decoration:underline;cursor:pointer;padding:.5em;}
+#sale_banner{background:var(--gold);color:var(--dark);text-align:center;font-weight:900;font-size:.9rem;padding:.55rem 4.8rem;}
+body:has(#sale_banner[style*="block"]) .lang-switch{top:62px;}
+.coupon-row{display:flex;gap:8px;margin-top:1rem;}
+.coupon-row input{flex:1;min-width:0;text-transform:uppercase;min-height:48px;padding:10px 14px;}
+.coupon-row input::placeholder{text-transform:none;}
+.coupon-row button{background:var(--gold);color:var(--dark);border:none;border-radius:10px;font:inherit;font-weight:900;padding:0 18px;cursor:pointer;}
+#coupon_msg{font-size:.85rem;margin-top:6px;color:var(--gold2);}
 </style>
 <script>
 /* myzina.org currently shows this site inside a frame, which makes phones use the computer view.
@@ -746,15 +766,7 @@ document.addEventListener('click', function(e){
 <!-- End Meta Pixel -->
 </head>
 <body>
-<script>
-if(window.MZ_FRAMED){
-  var go=document.createElement('a');
-  go.id='mz_open';go.target='_top';go.href=location.href;
-  go.style.cssText='position:fixed;inset:0;z-index:99999;visibility:visible;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5vw;background:#2d0202;color:#e8c86d;text-decoration:none;text-align:center;font-family:Cairo,sans-serif;padding:8vw;';
-  go.innerHTML='<span style="font-size:11vw;font-weight:900;">MyZina</span><span style="background:#c9993a;color:#2d0202;font-size:6vw;font-weight:900;padding:4vw 9vw;border-radius:99px;">ادخل إلى المتجر<br>Voir la boutique</span>';
-  document.body.appendChild(go);
-}
-</script>
+<div id="sale_banner" style="display:none;"></div>
 
 <div class="page active" id="page_main">
 
@@ -939,9 +951,13 @@ if(window.MZ_FRAMED){
     <div class="summary-card reveal">
       <span class="summary-title" data-key="sum_title">Récapitulatif de votre Panier</span>
       <div id="summary_items_list"><p class="summary-empty" data-key="cart_empty">Aucun produit sélectionné...</p></div>
+      <div id="coupon_box" style="display:none;">
+        <div class="coupon-row"><input type="text" id="coupon_input" autocomplete="off" autocapitalize="characters"><button type="button" id="coupon_btn" onclick="applyCoupon()"></button></div>
+        <div id="coupon_msg"></div>
+      </div>
       <div class="summary-total-box">
         <div class="summary-item"><span data-key="sum_subtotal_lbl">Sous-total</span><span id="sum_subtotal" style="font-family:'Josefin Sans',sans-serif;">0 DA</span></div>
-        <div class="summary-item" id="sum_discount_row" style="display:none;color:var(--gold2);font-weight:700;"><span data-key="sum_discount_lbl">Remise</span><span id="sum_discount" style="font-family:'Josefin Sans',sans-serif;">-0 DA</span></div>
+        <div class="summary-item" id="sum_discount_row" style="display:none;color:var(--gold2);font-weight:700;"><span id="sum_discount_name">Remise</span><span id="sum_discount" style="font-family:'Josefin Sans',sans-serif;">-0 DA</span></div>
         <div class="summary-item"><span data-key="sum_shipping_lbl">Frais de Livraison</span><span id="sum_shipping" style="font-family:'Josefin Sans',sans-serif;">0 DA</span></div>
         <div class="total-row">
           <span class="total-label" data-key="sum_total_lbl">Total Général</span>
@@ -1090,9 +1106,9 @@ if(window.MZ_FRAMED){
   <button class="cart-bar-btn" onclick="scrollToAnchor('commande')" data-key="cart_order_btn">Commander →</button>
 </div>
 <nav class="tabbar" id="tabbar">
-  <button type="button" class="tab active" data-target="coffret" onclick="scrollToBuilder()"><span class="tab-ico">🍫</span><span data-fr="Coffret" data-ar="صمّم علبتك">صمّم علبتك</span></button>
-  <button type="button" class="tab" data-target="produits" onclick="scrollToAnchor('produits')"><span class="tab-ico">🍪</span><span data-fr="Gâteaux" data-ar="الحلويات">الحلويات</span></button>
-  <button type="button" class="tab" data-target="commande" onclick="scrollToAnchor('commande')"><span class="tab-ico">🛒</span><span data-fr="Panier" data-ar="السلة">السلة</span><span class="tab-badge" id="tab_badge"></span></button>
+  <button type="button" class="tab active" data-target="coffret" onclick="scrollToBuilder()"><span class="tab-ico">🍫</span><span data-tab="coffret">صمّم علبتك</span></button>
+  <button type="button" class="tab" data-target="produits" onclick="scrollToAnchor('produits')"><span class="tab-ico">🍪</span><span data-tab="cakes">الحلويات</span></button>
+  <button type="button" class="tab" data-target="commande" onclick="scrollToAnchor('commande')"><span class="tab-ico">🛒</span><span data-tab="cart">السلة</span><span class="tab-badge" id="tab_badge"></span></button>
   <a class="tab" id="tab_wa" href="https://wa.me/213553604849" target="_blank" rel="noopener"><span class="tab-ico">💬</span><span>WhatsApp</span></a>
 </nav>
 </div><!-- /page_main -->
@@ -1163,6 +1179,127 @@ function fillTpl(str,lang){
   });
 }
 const EDIT_PREVIEW=/[?&]edit=1/.test(location.search)&&window.parent!==window;
+/* WELCOME + COUPONS — data/welcome.json and data/coupons.json (both editable in Pages CMS) */
+let WELCOME={}, COUPONS={}, couponCode='', promoNow={code:'',discount:0,freeShip:false,labels:[]};
+async function loadPromo(){
+  const get=f=>fetch('data/'+f+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).catch(()=>({}));
+  [WELCOME,COUPONS]=await Promise.all([get('welcome'),get('coupons')]);
+}
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
+function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function validCodes(){return COUPONS.enabled?(COUPONS.codes||[]).filter(c=>c&&c.active&&c.code&&(!c.expires||String(c.expires).slice(0,10)>=todayStr())):[];}
+function findCode(x){const k=String(x||'').trim().toUpperCase();return validCodes().find(c=>String(c.code).trim().toUpperCase()===k)||null;}
+function pt(k){return ((COUPONS.texts||{})[k+'_'+currentLang])||'';}
+function calcPromo(subtotal){
+  const res={code:'',discount:0,freeShip:false,labels:[],msg:''};
+  const sale=COUPONS.sale||{},pct=sale.active?Math.min(100,money(sale.percent)):0;
+  let saleOff=Math.round(subtotal*pct/100);
+  const c=findCode(couponCode);
+  if(couponCode&&!c)res.msg=pt('invalid');
+  let off=0;
+  if(c){
+    if(subtotal<money(c.min_order))res.msg=pt('minimum').replace('{min}',money(c.min_order));
+    else{
+      const base=sale.combine_with_coupon?subtotal-saleOff:subtotal;
+      if(c.type==='free_delivery')res.freeShip=true;
+      else off=c.type==='amount'?Math.min(base,money(c.value)):Math.round(base*Math.min(100,money(c.value))/100);
+      /* when they can't be combined, the customer gets the bigger of the two */
+      if(!sale.combine_with_coupon&&saleOff>0&&c.type!=='free_delivery'){
+        if(off>saleOff)saleOff=0;else{off=0;res.msg=pt('better');}
+      }
+      if(off>0||res.freeShip){res.code=String(c.code).trim().toUpperCase();res.msg=pt('applied')+' — '+(c['label_'+currentLang]||'');}
+    }
+  }
+  if(saleOff>0)res.labels.push(sale['label_'+currentLang]||'');
+  if(off>0)res.labels.push(res.code);
+  res.discount=saleOff+off;
+  return res;
+}
+function applyCoupon(){
+  couponCode=document.getElementById('coupon_input').value.trim().toUpperCase();
+  updateCartUI();
+}
+function renderPromo(){
+  const box=document.getElementById('coupon_box'),inp=document.getElementById('coupon_input');
+  box.style.display=COUPONS.enabled?'block':'none';
+  inp.placeholder=pt('placeholder');
+  document.getElementById('coupon_btn').textContent=pt('apply');
+  const sale=COUPONS.sale||{},b=document.getElementById('sale_banner'),txt=sale['banner_'+currentLang]||'';
+  b.textContent=txt;b.style.display=sale.active&&sale.show_banner&&txt?'block':'none';
+  const tb=WELCOME.tabbar||{};
+  document.querySelectorAll('[data-tab]').forEach(el=>{const v=tb[el.dataset.tab+'_'+currentLang];if(v)el.textContent=v;});
+}
+
+/* One prize per visitor: reloading the page does not draw again */
+function drawCoupon(){
+  const kept=findCode(store('mz_prize'));if(kept)return kept;
+  const pool=validCodes().filter(c=>c.in_welcome_draw&&money(c.chance)>0);
+  let r=Math.random()*pool.reduce((a,c)=>a+money(c.chance),0);
+  const won=pool.find(c=>(r-=money(c.chance))<0)||null;
+  if(won)store('mz_prize',won.code);
+  return won;
+}
+let welcomeLang=null;
+function showWelcome(){
+  if(EDIT_PREVIEW)return;
+  const q=new URLSearchParams(location.search),framed=window.MZ_FRAMED;
+  const small=Math.min(screen.width,screen.height)<768,w=WELCOME;
+  if(!framed){
+    /* arriving from the welcome button, or from a link such as ?coupon=MYZINA5 */
+    const given=q.get('c')||q.get('coupon');
+    if(given&&findCode(given))store('mz_prize',findCode(given).code);
+    if(COUPONS.auto_apply||given){const c=findCode(given)||findCode(store('mz_prize'));if(c){couponCode=c.code;document.getElementById('coupon_input').value=c.code;updateCartUI();}}
+    if(q.get('mz')==='in'){store('mz_seen',todayStr());return;}
+    if(!w.enabled||(w.show_on==='phones'&&!small))return;
+    const seen=store('mz_seen');
+    if((w.frequency==='once'&&seen)||(w.frequency==='daily'&&seen===todayStr()))return;
+  }
+  document.getElementById('mz_welcome')?.remove();
+  const L=welcomeLang||currentLang,tx=k=>w[k+'_'+L]||'',on=!!w.enabled;
+  const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e;};
+  const color=(v,d)=>/^#[0-9a-f]{3,8}$/i.test(String(v||'').trim())?String(v).trim():d;
+  const root=el('div'),inner=el('div','w-in'),accent=color(w.accent_color,'#c9993a');
+  root.id='mz_welcome';root.dir=L==='ar'?'rtl':'ltr';
+  root.style.background=color(w.background_color,'#2d0202');root.style.color=accent;
+  /* inside the frame a phone draws a very wide page, so size everything from the screen width */
+  root.style.fontSize=framed?'4.4vw':'17px';
+  const img=(src,cls)=>{const i=el('img',cls);i.src=src;i.alt='MyZina';i.onerror=()=>i.remove();inner.appendChild(i);};
+  img((on&&w.logo)||SETTINGS.logo_header||'assets/logo-header.png','w-logo');
+  if(on&&w.photo)img(w.photo,'w-photo');
+  if(on&&tx('title'))inner.appendChild(el('div','w-title',tx('title')));
+  if(on&&tx('message'))inner.appendChild(el('div','w-msg',tx('message')));
+  const prize=on&&w.give_coupon?drawCoupon():null;
+  if(prize){
+    const g=el('div','w-gift'),copy=el('button','w-copy',tx('copy'));
+    g.append(el('div','',tx('coupon_title')),el('div','w-code',String(prize.code).toUpperCase()),el('div','',prize['label_'+L]||''));
+    copy.type='button';
+    copy.onclick=()=>{
+      const done=()=>copy.textContent=tx('copied');
+      const old=()=>{const t=el('textarea');t.value=prize.code;root.appendChild(t);t.select();try{if(document.execCommand('copy'))done();}catch(e){}t.remove();};
+      navigator.clipboard?navigator.clipboard.writeText(prize.code).then(done,old):old();
+    };
+    g.append(copy);
+    if(COUPONS.auto_apply)g.append(el('div','w-small',tx('coupon_note')));
+    inner.appendChild(g);
+  }
+  const label=tx('button')||(L==='ar'?'ادخل إلى المتجر':'Voir la boutique');
+  const go=el(framed?'a':'button','w-go',label);go.style.background=accent;
+  if(framed){
+    const u=new URL(location.href);u.searchParams.set('mz','in');if(prize)u.searchParams.set('c',prize.code);
+    go.target='_top';go.href=u.toString();
+  }else{
+    go.type='button';
+    go.onclick=()=>{store('mz_seen',todayStr());root.remove();document.body.style.overflow='';
+      if(prize&&COUPONS.auto_apply){couponCode=prize.code;document.getElementById('coupon_input').value=prize.code;updateCartUI();}};
+  }
+  inner.appendChild(go);
+  const sw=el('button','w-lang',L==='ar'?'Français':'العربية');sw.type='button';
+  sw.onclick=()=>{welcomeLang=L==='ar'?'fr':'ar';if(!framed)toggleLang();showWelcome();};
+  inner.appendChild(sw);
+  root.appendChild(inner);document.body.appendChild(root);
+  if(!framed)document.body.style.overflow='hidden';
+}
+
 async function loadData(){
   const res=await Promise.all(DATA_FILES.map(f=>fetch('data/'+f+'.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(f+'.json: HTTP '+r.status);return r.json();})));
   const d={};DATA_FILES.forEach((f,i)=>d[f]=res[i]);
@@ -1171,6 +1308,7 @@ async function loadData(){
   TRANS={};
   ['fr','ar'].forEach(l=>{TRANS[l]={};Object.entries(d.texts[l]).forEach(([k,v])=>{TRANS[l][k]=typeof v==='string'?fillTpl(v,l):v;});});
   TRUST=d.trust;SLIDES=d.slides.slides;CATALOG=d.products.products;
+  await loadPromo();
   try{const sr=await fetch('data/socials.json',{cache:'no-cache'});SOCIALS=sr.ok?await sr.json():{items:[]};}catch(e){SOCIALS={items:[]};}
   ['fr','ar'].forEach(l=>{
     CHOCO_DATA[l]={
@@ -1262,6 +1400,7 @@ function startApp(){
   renderSocials();
   updateSliderText();
   applyTranslations();
+  renderPromo();
   if(SLIDES.length>1)startSlider();
   initReveal();
   initScrollTop();
@@ -1270,6 +1409,7 @@ function startApp(){
   chocoGoToStep(1,true);
   new IntersectionObserver(e=>document.body.classList.toggle('counter-on',e[e.length-1].isIntersecting)).observe(document.getElementById('c_counter'));
   document.documentElement.classList.remove('mz-loading');
+  showWelcome();
 }
 document.addEventListener('DOMContentLoaded',()=>{
   setTimeout(()=>document.documentElement.classList.remove('mz-loading'),4000);
@@ -1381,7 +1521,7 @@ function toggleLang(){
   currentLang=currentLang==='fr'?'ar':'fr';
   setDocLang();
   renderProducts();renderBoxSizes();renderChocoCards();renderTrustBar();populateZones();renderBoxStep();
-  applyTranslations();updateSliderText();updateCartUI();
+  applyTranslations();updateSliderText();renderPromo();updateCartUI();
   if(chocoStep>=4&&boxes.length)renderRecap();
 }
 /* The builder lives on the home page. These buttons just scroll to it (the selection is kept). */
@@ -1696,13 +1836,20 @@ function updateCartUI(){
   }
   let shipping=0;
   if(deliveryMode==='livraison'&&subtotal>0&&zone&&!isFreeDelivery(zone,subtotal))shipping=money(zone.price);
+  promoNow=subtotal>0?calcPromo(subtotal):{code:'',discount:0,freeShip:false,labels:[],msg:''};
+  if(promoNow.freeShip)shipping=0;
   renderShippingInfo(zone);
-  const total=Math.round(subtotal+shipping);
+  const total=Math.round(subtotal-promoNow.discount+shipping);
+  setTxt('coupon_msg',promoNow.msg);
+  if(promoNow.discount>0)cartText+=`Remise (${promoNow.labels.join(' + ')}): -${promoNow.discount} DA\n`;
+  if(promoNow.code)cartText+=`Code promo: ${promoNow.code}${promoNow.freeShip?' (livraison offerte)':''}\n`;
   setTxt('cart_count',pieces);
   setTxt('tab_badge',cart.length||'');
   setTxt('cart_total',Math.round(subtotal).toLocaleString());
   setTxt('sum_subtotal',`${Math.round(subtotal).toLocaleString()} DA`);
-  document.getElementById('sum_discount_row').style.display='none';
+  document.getElementById('sum_discount_row').style.display=promoNow.discount>0?'':'none';
+  setTxt('sum_discount_name',`${t.sum_discount_lbl} (${promoNow.labels.join(' + ')})`);
+  setTxt('sum_discount',`-${promoNow.discount.toLocaleString()} DA`);
   setTxt('sum_shipping',deliveryMode==='retrait'?'0 DA':(!zone&&subtotal>0?'—':`${shipping.toLocaleString()} DA`));
   setTxt('sum_total_final',`${total.toLocaleString()} DA`);
   document.getElementById('hidden_cart_data').value=cartText;
@@ -1745,6 +1892,8 @@ async function handleOrder(e){
   btn.disabled=true;btxt.textContent=t.btn_processing;spin.style.display='block';msg.innerHTML='';
   try{
     const fd=new FormData(e.target);
+    if(promoNow.code)fd.set('Code_Promo',promoNow.code);
+    if(promoNow.discount)fd.set('Remise',`${promoNow.discount} DA`);
     fd.set('Mode_Livraison',deliveryMode==='livraison'?'Livraison à domicile':'Retrait en boutique');
     if(deliveryMode==='livraison'){
       fd.set('Zone_Livraison',zone?loc(zone,'fr'):'');
@@ -1768,6 +1917,7 @@ async function handleOrder(e){
       try{confetti({particleCount:180,spread:130,origin:{y:.5},colors:['#c9993a','#e8c86d','#fff','#4a0404','#27ae60']});}catch(_){}
       msg.innerHTML=`<span style="color:var(--burg);">${t.msg_ok}</span>`;
       cart=[];e.target.reset();
+      couponCode='';document.getElementById('coupon_input').value='';
       if(chocoStep===5){
         draftIds=[];plan=[];boxes=[];curBox=0;
         document.getElementById('checkout_back').style.display='none';

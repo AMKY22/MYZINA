@@ -1,0 +1,32 @@
+{
+  "enabled": true,
+  "show_on": "all",
+  "frequency": "daily",
+  "logo": "",
+  "photo": "",
+  "background_color": "#2d0202",
+  "accent_color": "#c9993a",
+  "title_ar": "مرحبا بكم في MyZina",
+  "title_fr": "Bienvenue chez MyZina",
+  "message_ar": "حلويات تقليدية مصنوعة باليد",
+  "message_fr": "Gâteaux traditionnels faits main",
+  "button_ar": "ادخل إلى المتجر",
+  "button_fr": "Voir la boutique",
+  "give_coupon": true,
+  "coupon_title_ar": "🎁 هديتك الترحيبية",
+  "coupon_title_fr": "🎁 Votre cadeau de bienvenue",
+  "coupon_note_ar": "الكود يتسجل تلقائيا عند الطلب",
+  "coupon_note_fr": "Le code sera ajouté à votre commande",
+  "copy_ar": "نسخ الكود",
+  "copy_fr": "Copier le code",
+  "copied_ar": "تم النسخ ✓",
+  "copied_fr": "Copié ✓",
+  "tabbar": {
+    "coffret_ar": "صمّم علبتك",
+    "coffret_fr": "Coffret",
+    "cakes_ar": "الحلويات",
+    "cakes_fr": "Gâteaux",
+    "cart_ar": "السلة",
+    "cart_fr": "Panier"
+  }
+}

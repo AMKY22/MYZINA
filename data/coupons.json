@@ -1,0 +1,66 @@
+{
+  "enabled": false,
+  "auto_apply": true,
+  "sale": {
+    "active": false,
+    "percent": 5,
+    "combine_with_coupon": false,
+    "show_banner": true,
+    "banner_ar": "🎉 اليوم تخفيض 5% على كل الطلبات",
+    "banner_fr": "🎉 Aujourd’hui -5% sur toutes les commandes",
+    "label_ar": "تخفيض اليوم",
+    "label_fr": "Offre du jour"
+  },
+  "codes": [
+    {
+      "code": "MYZINA5",
+      "active": false,
+      "type": "percent",
+      "value": 5,
+      "min_order": 0,
+      "expires": "",
+      "in_welcome_draw": true,
+      "chance": 1,
+      "label_ar": "تخفيض 5%",
+      "label_fr": "-5% sur votre commande"
+    },
+    {
+      "code": "MYZINA10",
+      "active": false,
+      "type": "percent",
+      "value": 10,
+      "min_order": 0,
+      "expires": "",
+      "in_welcome_draw": true,
+      "chance": 1,
+      "label_ar": "تخفيض 10%",
+      "label_fr": "-10% sur votre commande"
+    },
+    {
+      "code": "LIVRAISON",
+      "active": false,
+      "type": "free_delivery",
+      "value": 0,
+      "min_order": 0,
+      "expires": "",
+      "in_welcome_draw": true,
+      "chance": 1,
+      "label_ar": "توصيل مجاني",
+      "label_fr": "Livraison offerte"
+    }
+  ],
+  "texts": {
+    "placeholder_ar": "عندك كود تخفيض؟",
+    "placeholder_fr": "Vous avez un code promo ?",
+    "apply_ar": "تطبيق",
+    "apply_fr": "Appliquer",
+    "applied_ar": "✓ تم تطبيق الكود",
+    "applied_fr": "✓ Code appliqué",
+    "invalid_ar": "الكود غير صالح أو منتهي",
+    "invalid_fr": "Code invalide ou expiré",
+    "minimum_ar": "هذا الكود يبدأ من {min} دج",
+    "minimum_fr": "Ce code est valable à partir de {min} DA",
+    "better_ar": "تخفيض اليوم أحسن، وقد تم تطبيقه",
+    "better_fr": "L’offre du jour est plus avantageuse, elle est appliquée"
+  }
+}
