@@ -280,6 +280,122 @@ content:
           - { name: url, label: "Lien (ex https://instagram.com/myzina)", type: string }
           - { name: icon, label: "Icône (image) — sans icône, le nom s'affiche en texte", type: image }
 
+  # ---------------- WELCOME SCREEN ----------------
+  - name: welcome
+    label: "Écran d’accueil / شاشة الترحيب"
+    type: file
+    path: data/welcome.json
+    format: json
+    fields:
+      - { name: enabled, label: "✅ Afficher l’écran d’accueil (désactivé = caché ; sur téléphone via myzina.org, un simple bouton d’entrée reste)", type: boolean }
+      - name: show_on
+        label: "Sur quels appareils"
+        type: select
+        options:
+          values:
+            - { value: all, label: "Téléphones et ordinateurs" }
+            - { value: phones, label: "Téléphones seulement" }
+      - name: frequency
+        label: "Combien de fois (ne s’applique pas au bouton d’entrée via myzina.org)"
+        type: select
+        options:
+          values:
+            - { value: daily, label: "Une fois par jour" }
+            - { value: once, label: "Une seule fois" }
+            - { value: always, label: "À chaque visite" }
+      - { name: logo, label: "Logo (vide = logo de l’en-tête)", type: image }
+      - { name: photo, label: "Grande photo (facultatif)", type: image }
+      - { name: background_color, label: "Couleur du fond (ex #2d0202)", type: string }
+      - { name: accent_color, label: "Couleur du texte et du bouton (ex #c9993a)", type: string }
+      - { name: title_ar, label: "العنوان", type: string }
+      - { name: title_fr, label: "Titre (Français)", type: string }
+      - { name: message_ar, label: "الرسالة", type: text }
+      - { name: message_fr, label: "Message (Français)", type: text }
+      - { name: button_ar, label: "نص الزر", type: string }
+      - { name: button_fr, label: "Texte du bouton (Français)", type: string }
+      - { name: give_coupon, label: "🎁 Offrir un code promo (tiré au sort parmi les codes cochés « tirage »)", type: boolean }
+      - { name: coupon_title_ar, label: "عنوان الهدية", type: string }
+      - { name: coupon_title_fr, label: "Titre du cadeau (Français)", type: string }
+      - { name: coupon_note_ar, label: "ملاحظة تحت الكود", type: string }
+      - { name: coupon_note_fr, label: "Note sous le code (Français)", type: string }
+      - { name: copy_ar, label: "زر النسخ", type: string }
+      - { name: copy_fr, label: "Bouton copier (Français)", type: string }
+      - { name: copied_ar, label: "بعد النسخ", type: string }
+      - { name: copied_fr, label: "Après copie (Français)", type: string }
+      - name: tabbar
+        label: "Barre du bas sur téléphone / الشريط السفلي"
+        type: object
+        fields:
+          - { name: coffret_ar, label: "صمم علبتك", type: string }
+          - { name: coffret_fr, label: "Coffret (Français)", type: string }
+          - { name: cakes_ar, label: "الحلويات", type: string }
+          - { name: cakes_fr, label: "Gâteaux (Français)", type: string }
+          - { name: cart_ar, label: "السلة", type: string }
+          - { name: cart_fr, label: "Panier (Français)", type: string }
+
+  # ---------------- COUPONS & OFFERS ----------------
+  - name: coupons
+    label: "Codes promo et offres / التخفيضات"
+    type: file
+    path: data/coupons.json
+    format: json
+    fields:
+      - { name: enabled, label: "✅ Activer les codes promo / تفعيل أكواد التخفيض", type: boolean }
+      - { name: auto_apply, label: "Ajouter automatiquement le code offert à la commande", type: boolean }
+      - name: sale
+        label: "Offre pour tout le monde, sans code (ex aujourd’hui -5%)"
+        type: object
+        fields:
+          - { name: active, label: "✅ Activer l’offre", type: boolean }
+          - { name: percent, label: "Remise (%)", type: number }
+          - { name: combine_with_coupon, label: "Cumulable avec un code (désactivé = le client reçoit la plus grande des deux)", type: boolean }
+          - { name: show_banner, label: "Afficher la bannière en haut du site", type: boolean }
+          - { name: banner_ar, label: "نص البانر", type: string }
+          - { name: banner_fr, label: "Texte de la bannière (Français)", type: string }
+          - { name: label_ar, label: "الاسم في الفاتورة", type: string }
+          - { name: label_fr, label: "Nom sur la facture (Français)", type: string }
+      - name: codes
+        label: "Codes promo"
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{fields.code}"
+        fields:
+          - { name: code, label: "Code (ex AID5)", type: string, required: true }
+          - { name: active, label: "✅ Actif", type: boolean }
+          - name: type
+            label: "Type de cadeau"
+            type: select
+            options:
+              values:
+                - { value: percent, label: "Pourcentage (%)" }
+                - { value: amount, label: "Montant en DA" }
+                - { value: free_delivery, label: "Livraison gratuite" }
+          - { name: value, label: "Valeur (5 = 5% ou 5 DA selon le type)", type: number }
+          - { name: min_order, label: "Commande minimum (DA) — 0 = aucune", type: number }
+          - { name: expires, label: "Dernier jour de validité (vide = sans fin)", type: date }
+          - { name: in_welcome_draw, label: "Peut être offert sur l’écran d’accueil (tirage)", type: boolean }
+          - { name: chance, label: "Chance au tirage (3 sort trois fois plus souvent que 1)", type: number }
+          - { name: label_ar, label: "الوصف", type: string }
+          - { name: label_fr, label: "Description (Français)", type: string }
+      - name: texts
+        label: "Messages du champ code promo"
+        type: object
+        fields:
+          - { name: placeholder_ar, label: "النص داخل الخانة", type: string }
+          - { name: placeholder_fr, label: "Texte dans le champ (Français)", type: string }
+          - { name: apply_ar, label: "الزر", type: string }
+          - { name: apply_fr, label: "Bouton (Français)", type: string }
+          - { name: applied_ar, label: "تم قبول الكود", type: string }
+          - { name: applied_fr, label: "Code accepté (Français)", type: string }
+          - { name: invalid_ar, label: "كود مرفوض", type: string }
+          - { name: invalid_fr, label: "Code refusé (Français)", type: string }
+          - { name: minimum_ar, label: "أقل من الحد، اترك {min}", type: string }
+          - { name: minimum_fr, label: "Minimum non atteint, garder {min} (Français)", type: string }
+          - { name: better_ar, label: "تخفيض اليوم أكبر", type: string }
+          - { name: better_fr, label: "Offre du jour plus grande (Français)", type: string }
+
   # ---------------- TEXTS ----------------
   # Placeholders like {phone}, {delivery_fee_alger}, {free_delivery_threshold}, {store_area} are filled in automatically from Réglages. Do not remove them.
   - name: texts
