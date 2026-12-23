@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl" class="mz-loading">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
 <title>MyZina – Gâteaux Traditionnels Algériens</title>
 <meta name="description" content="Pâtisserie traditionnelle algérienne artisanale. Makrout, Baklawa, Tcherek, Sablés, Coffrets Chocolats.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -51,7 +51,7 @@ header::before{content:'';position:absolute;inset:0;background:radial-gradient(e
 .divider-line{display:flex;align-items:center;justify-content:center;gap:12px;margin:1.2rem 0;}
 .divider-line span{height:1px;width:60px;background:linear-gradient(90deg,transparent,var(--gold));opacity:.5;}
 .divider-line span:last-child{background:linear-gradient(90deg,var(--gold),transparent);}
-nav{margin-top:2.5rem;display:flex;justify-content:center;align-items:center;gap:.4rem 1.4rem;flex-wrap:wrap;padding:0 16px;}
+nav:not(.tabbar){margin-top:2.5rem;display:flex;justify-content:center;align-items:center;gap:.4rem 1.4rem;flex-wrap:wrap;padding:0 16px;}
 nav a{color:rgba(255,255,255,.88);text-decoration:none;font-family:'Lora',serif;font-size:.95rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:10px 8px;transition:color .25s;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;}
 [dir="rtl"] nav a{font-family:'Cairo',serif;letter-spacing:0;}
 nav a:hover{color:var(--gold2);}
@@ -517,6 +517,107 @@ body.counter-on #wa_float,body.counter-on #scroll_top,body.counter-on #cart_bar{
 [dir="rtl"] .promo-track,[dir="rtl"] .trust-scroll{direction:ltr;}
 [dir="rtl"] .promo-slide,[dir="rtl"] .trust-item{direction:rtl;}
 [dir="rtl"] #f_phone{direction:ltr;text-align:right;}
+
+/* ══════ PHONE "APP" LAYOUT — phones only, the computer view is unchanged ══════ */
+.tabbar{display:none;}
+@media(max-width:767px){
+  :root{--tab-h:calc(64px + env(safe-area-inset-bottom));}
+  body{padding-bottom:var(--tab-h);}
+  #wa_float,#scroll_top,#cart_bar{display:none!important;}
+  button,a,.product-card,.box-card,.cc-card{touch-action:manipulation;}
+
+  /* bottom tab bar */
+  .tabbar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;height:var(--tab-h);padding-bottom:env(safe-area-inset-bottom);background:var(--dark);border-top:1px solid rgba(201,153,58,.35);z-index:900;}
+  .tab{text-transform:none;letter-spacing:0;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:none;border:none;color:rgba(245,234,214,.65);font:inherit;font-size:.7rem;font-weight:700;text-decoration:none;cursor:pointer;}
+  .tab-ico{font-size:1.35rem;line-height:1.3;}
+  .tab.active{color:var(--gold2);}
+  .tab.active::before{content:'';position:absolute;top:0;width:34px;height:3px;border-radius:0 0 4px 4px;background:var(--gold);}
+  .tab-badge{position:absolute;top:5px;left:calc(50% + 6px);min-width:19px;height:19px;padding:0 5px;border-radius:50px;background:#c0392b;color:#fff;font-size:.65rem;line-height:19px;text-align:center;}
+  .tab-badge:empty{display:none;}
+  body.counter-on .tabbar,body.typing .tabbar{display:none;}
+  body.counter-on,body.typing{padding-bottom:0;}
+
+  /* compact header, so ordering starts on the first screen */
+  header{padding:calc(.7rem + env(safe-area-inset-top)) 1rem .7rem;}
+  header .logo-img{width:min(46vw,200px);max-height:100px;object-fit:contain;}
+  header .logo-glow{inset:-8px;}
+  header .divider-line{display:none;}
+  .lang-switch{top:calc(10px + env(safe-area-inset-top));right:10px;}
+  [dir="rtl"] .lang-switch{right:auto;left:10px;}
+  .lang-btn{padding:8px 13px;font-size:.78rem;}
+
+  /* coffret builder */
+  .c-stepper-inner{padding:8px 0;}
+  .c-step-circle{width:32px;height:32px;font-size:.8rem;}
+  #coffret .c-panel-title{margin:.6rem 0 .8rem;}
+  .c-panel-title p,#coffret .choco-hero-strip p{display:none;}
+  .box-grid{gap:.7rem;}
+  .box-card:not(.box-custom){min-height:112px;padding:1.3rem .6rem .8rem;gap:.25rem;}
+  .box-num{font-size:2.9rem;}
+  .c-panels-wrap{padding-left:.7rem;padding-right:.7rem;}
+  .choco-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;}
+  .cc-img-wrap{height:125px;}
+  .cc-body{padding:.6rem .6rem 0;}
+  .cc-name{font-size:.88rem;}
+  .cc-desc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  .cc-qty{padding:8px 6px;gap:2px;margin-top:7px;}
+  .cc-btn{width:44px;height:44px;min-width:44px;}
+  .cc-num{font-size:1.4rem;min-width:24px;}
+  .c-counter{padding-bottom:calc(13px + env(safe-area-inset-bottom));}
+
+  /* section links become one swipeable row */
+  .main-nav{padding:.5rem 0;}
+  .main-nav nav{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;scrollbar-width:none;gap:.5rem;padding:0 12px;}
+  .main-nav nav::-webkit-scrollbar{display:none;}
+  .main-nav nav a{flex-shrink:0;font-size:.82rem;padding:8px 14px!important;border:1px solid rgba(201,153,58,.3);border-radius:50px;white-space:nowrap;}
+
+  /* less scrolling */
+  section{padding:2.8rem .8rem;}
+  .hero{padding:2.8rem 1.2rem;}
+  .sec-title{margin-bottom:1.8rem;}
+  .order-section{padding:2.8rem .8rem 3rem;}
+  .quality-card{padding:1.6rem 1.2rem;}
+  .q-icon{font-size:2.2rem;margin-bottom:.5rem;}
+  footer{padding:3rem 1.2rem 2rem;}
+  .footer-links li{padding:.35rem 0;}
+
+  /* products: two per row */
+  .products-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;}
+  .product-card,.choco-promo-card{border-radius:14px;}
+  .pc-img-wrap,.choco-promo-img{height:145px;}
+  .pc-info,.choco-promo-info{padding:.7rem .7rem .8rem;gap:.35rem;}
+  .pc-name,.choco-promo-info h4{font-size:.92rem;}
+  .choco-promo-info p{display:none;}
+  .choco-promo-cta{padding:10px 6px;font-size:.75rem;}
+  .pc-pills,.pc-quick-view,.pc-img-overlay{display:none;}
+  .pc-variants-label{font-size:.66rem;padding:2px 8px;}
+  .pc-price-row{padding-top:.5rem;gap:5px;}
+  .pc-price{font-size:1rem;}
+  .pc-badge,.choco-promo-new{top:7px;font-size:.58rem;padding:3px 8px;letter-spacing:0;}
+
+  /* product window: bottom sheet, add button always reachable */
+  .modal{max-height:92vh;max-height:92dvh;overscroll-behavior:contain;}
+  .modal-img{height:210px;}
+  .modal-body{padding:1.1rem 1rem 0;}
+  .qty-section{position:sticky;bottom:0;background:#fff;margin:0 -1rem;padding:.7rem 1rem calc(.7rem + env(safe-area-inset-bottom));box-shadow:0 -8px 20px rgba(0,0,0,.08);display:grid;grid-template-columns:auto 1fr;gap:.6rem;align-items:center;}
+  .qty-label{grid-column:1/-1;margin:0;color:var(--muted);}
+  .qty-control{margin:0;gap:5px;}
+  .qty-control button{width:46px;height:48px;}
+  .qty-control input{width:58px;min-height:48px;padding:6px;}
+  .cart-total-preview{margin:0;padding:6px 10px;min-height:48px;flex-direction:column;justify-content:center;}
+  .cart-total-preview span:first-child{font-size:.66rem;}
+  .cart-total-preview span:last-child{font-size:1.15rem;}
+  .add-cart-btn{grid-column:1/-1;min-height:52px;padding:12px;}
+
+  .notif{top:calc(12px + env(safe-area-inset-top));font-size:.9rem;padding:11px 18px;}
+  .choco-toast{max-width:92vw;white-space:normal;width:max-content;text-align:center;}
+}
+/* no "stuck hover" after a tap on touch screens */
+@media(hover:none){
+  .product-card:hover,.choco-promo-card:hover,.quality-card:hover,.box-card:hover,.cc-card:hover{transform:none;}
+  .product-card:hover .pc-img,.choco-promo-card:hover .choco-promo-img img,.logo-img:hover{transform:none;}
+  .product-card:active,.choco-promo-card:active,.box-card:active{transform:scale(.97);}
+}
 </style>
 <!-- Meta Pixel (human-gated: PageView waits for a sign of a real visitor) -->
 <script>
@@ -898,11 +999,11 @@ document.addEventListener('click', function(e){
             <div class="form-row double">
               <div class="form-group">
                 <label for="f_name" data-key="lbl_name">Nom & Prénom *</label>
-                <input type="text" id="f_name" name="Nom" required placeholder="Ex: Amina Benali" data-ph-fr="Ex: Amina Benali" data-ph-ar="مثال: أمينة بن علي">
+                <input type="text" autocomplete="name" id="f_name" name="Nom" required placeholder="Ex: Amina Benali" data-ph-fr="Ex: Amina Benali" data-ph-ar="مثال: أمينة بن علي">
               </div>
               <div class="form-group">
                 <label for="f_phone" data-key="lbl_phone">Téléphone *</label>
-                <input type="tel" id="f_phone" name="Telephone" required placeholder="0550 00 00 00">
+                <input type="tel" inputmode="tel" autocomplete="tel" id="f_phone" name="Telephone" required placeholder="0550 00 00 00">
               </div>
             </div>
             <div class="form-group" style="margin-bottom:1.2rem;">
@@ -968,6 +1069,12 @@ document.addEventListener('click', function(e){
   <div class="cart-bar-info">🛒 <span id="cart_count">0</span> <span data-key="cart_articles">article(s)</span> &nbsp;·&nbsp; <strong id="cart_total">0</strong> DA</div>
   <button class="cart-bar-btn" onclick="scrollToAnchor('commande')" data-key="cart_order_btn">Commander →</button>
 </div>
+<nav class="tabbar" id="tabbar">
+  <button type="button" class="tab active" data-target="coffret" onclick="scrollToBuilder()"><span class="tab-ico">🍫</span><span data-fr="Coffret" data-ar="صمّم علبتك">صمّم علبتك</span></button>
+  <button type="button" class="tab" data-target="produits" onclick="scrollToAnchor('produits')"><span class="tab-ico">🍪</span><span data-fr="Gâteaux" data-ar="الحلويات">الحلويات</span></button>
+  <button type="button" class="tab" data-target="commande" onclick="scrollToAnchor('commande')"><span class="tab-ico">🛒</span><span data-fr="Panier" data-ar="السلة">السلة</span><span class="tab-badge" id="tab_badge"></span></button>
+  <a class="tab" id="tab_wa" href="https://wa.me/213553604849" target="_blank" rel="noopener"><span class="tab-ico">💬</span><span>WhatsApp</span></a>
+</nav>
 </div><!-- /page_main -->
 
 <div class="notif" id="notif"></div>
@@ -1058,6 +1165,7 @@ function applySettings(){
   if(S.site_title)document.title=S.site_title;
   const md=document.querySelector('meta[name="description"]');if(md&&S.meta_description)md.setAttribute('content',S.meta_description);
   const wa=document.getElementById('wa_float');if(wa)wa.href='https://wa.me/'+S.whatsapp_number;
+  const tw=document.getElementById('tab_wa');if(tw)tw.href='https://wa.me/'+S.whatsapp_number;
   const set=(id,v)=>{const e=document.getElementById(id);if(e&&v!==undefined)e.textContent=v;};
   set('ft_address',S['address_'+l]||S.address_fr);set('ft_phone',S.phone_display);set('ft_email',S.email);
   [['logo_header_img','logo_header'],['logo_footer_img','logo_footer'],['logo_choco_img','logo_choco']].forEach(([id,k])=>{const e=document.getElementById(id);if(e&&S[k])e.setAttribute('src',S[k]);});
@@ -1137,6 +1245,7 @@ function startApp(){
   if(SLIDES.length>1)startSlider();
   initReveal();
   initScrollTop();
+  initTabbar();
   updateCartUI();
   chocoGoToStep(1,true);
   new IntersectionObserver(e=>document.body.classList.toggle('counter-on',e[e.length-1].isIntersecting)).observe(document.getElementById('c_counter'));
@@ -1159,6 +1268,21 @@ function initReveal(){
 function initScrollTop(){
   const btn=document.getElementById('scroll_top');
   window.addEventListener('scroll',()=>btn.classList.toggle('show',scrollY>500),{passive:true});
+}
+/* Phone tab bar: highlights where you are, and steps aside while the keyboard is open */
+function initTabbar(){
+  const tabs=[...document.querySelectorAll('.tab[data-target]')];
+  const update=()=>{
+    const mid=innerHeight*.5;let cur='coffret';
+    ['produits','commande'].forEach(id=>{if(document.getElementById(id).getBoundingClientRect().top<mid)cur=id;});
+    if(chocoStep===5&&document.getElementById('coffret').getBoundingClientRect().bottom>mid)cur='commande';
+    tabs.forEach(b=>b.classList.toggle('active',b.dataset.target===cur));
+  };
+  addEventListener('scroll',update,{passive:true});update();
+  document.addEventListener('mz:step',update);
+  const isField=el=>el&&el.matches('textarea,select,input:not([type=checkbox])');
+  document.addEventListener('focusin',e=>{if(isField(e.target))document.body.classList.add('typing');});
+  document.addEventListener('focusout',()=>setTimeout(()=>{if(!isField(document.activeElement))document.body.classList.remove('typing');},100));
 }
 function renderSocials(){
   const box=document.getElementById('footer_social');if(!box)return;
@@ -1253,6 +1377,7 @@ function showCheckout(){
   document.getElementById('checkout_slot').appendChild(document.getElementById('order_container'));
   document.getElementById('checkout_back').style.display='';
   chocoStep=5;updateStepper(5);scrollToBuilder();
+  document.dispatchEvent(new Event('mz:step'));
 }
 function leaveCheckout(){
   document.getElementById('commande').appendChild(document.getElementById('order_container'));
@@ -1421,7 +1546,7 @@ function renderProducts(){
     return `<div class="product-card reveal" style="transition-delay:${delay}s" onclick="openProduct('${p.id}')">
       ${badge}
       <div class="pc-img-wrap">
-        <img src="${p.variants[0].img}" class="pc-img" alt="${p[currentLang]||p.fr}">
+        <img src="${p.variants[0].img}" class="pc-img" loading="lazy" alt="${p[currentLang]||p.fr}">
         <div class="pc-img-overlay"></div>
         <div class="pc-quick-view">${t.quick_view}</div>
       </div>
@@ -1554,6 +1679,7 @@ function updateCartUI(){
   renderShippingInfo(zone);
   const total=Math.round(subtotal+shipping);
   setTxt('cart_count',pieces);
+  setTxt('tab_badge',cart.length||'');
   setTxt('cart_total',Math.round(subtotal).toLocaleString());
   setTxt('sum_subtotal',`${Math.round(subtotal).toLocaleString()} DA`);
   document.getElementById('sum_discount_row').style.display='none';
@@ -1775,7 +1901,7 @@ function renderChocoCards(){
   document.getElementById('choco_grid').innerHTML=data.chocolates.map(c=>{
     const qty=q[c.id]||0;
     return `<div class="cc-card${qty>0?' selected':''}" id="cccard_${c.id}">
-      <div class="cc-img-wrap"><img class="cc-img" src="${c.img}" alt="${c.name}"><div class="cc-tick">✓</div></div>
+      <div class="cc-img-wrap"><img class="cc-img" loading="lazy" src="${c.img}" alt="${c.name}"><div class="cc-tick">✓</div></div>
       <div class="cc-body"><div class="cc-name">${c.name}</div><div class="cc-desc">${c.desc}</div><div class="cc-price">${c.price_per} DA / ${currentLang==='fr'?'pièce':'قطعة'}</div></div>
       <div class="cc-qty">
         <button class="cc-btn" id="ccminus_${c.id}" onclick="ccChange('${c.id}',-1)"${qty===0?' disabled':''}>−</button>
