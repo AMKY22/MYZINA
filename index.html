@@ -619,6 +619,14 @@ body.counter-on #wa_float,body.counter-on #scroll_top,body.counter-on #cart_bar{
   .product-card:active,.choco-promo-card:active,.box-card:active{transform:scale(.97);}
 }
 </style>
+<script>
+/* myzina.org currently shows this site inside a frame, which makes phones use the computer view.
+   On a phone only, we ask for one tap that opens the site directly. Remove once the domain is connected properly. */
+window.MZ_FRAMED=window.top!==window.self
+  &&!/[?&]edit=1/.test(location.search)
+  &&matchMedia('(pointer:coarse)').matches
+  &&Math.min(screen.width,screen.height)<768;
+</script>
 <!-- Meta Pixel (human-gated: PageView waits for a sign of a real visitor) -->
 <script>
 /* Stable anonymous visitor ID (improves Event Match Quality) */
@@ -640,6 +648,9 @@ if(!MZ_VID){MZ_VID='v'+Date.now().toString(36)+Math.random().toString(36).slice(
     if (window.console) console.warn('Human-Gated Meta Pixel: add your Pixel ID.');
     return;
   }
+
+  // Framed on a phone: the visit is counted after the tap, on the direct page
+  if (window.MZ_FRAMED) { window.fbq = function(){}; return; }
 
   // Text editor preview (editor.html): no tracking at all
   if (/[?&]edit=1/.test(window.location.search)) { window.fbq = function(){}; return; }
@@ -735,6 +746,15 @@ document.addEventListener('click', function(e){
 <!-- End Meta Pixel -->
 </head>
 <body>
+<script>
+if(window.MZ_FRAMED){
+  var go=document.createElement('a');
+  go.id='mz_open';go.target='_top';go.href=location.href;
+  go.style.cssText='position:fixed;inset:0;z-index:99999;visibility:visible;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5vw;background:#2d0202;color:#e8c86d;text-decoration:none;text-align:center;font-family:Cairo,sans-serif;padding:8vw;';
+  go.innerHTML='<span style="font-size:11vw;font-weight:900;">MyZina</span><span style="background:#c9993a;color:#2d0202;font-size:6vw;font-weight:900;padding:4vw 9vw;border-radius:99px;">ادخل إلى المتجر<br>Voir la boutique</span>';
+  document.body.appendChild(go);
+}
+</script>
 
 <div class="page active" id="page_main">
 
