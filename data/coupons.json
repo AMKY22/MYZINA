@@ -26,7 +26,7 @@
     },
     {
       "code": "MYZINA10",
-      "active": true,
+      "active": false,
       "type": "percent",
       "value": 10,
       "min_order": 0,
@@ -38,13 +38,13 @@
     },
     {
       "code": "LIVRAISON",
-      "active": true,
+      "active": false,
       "type": "free_delivery",
       "value": 0,
       "min_order": 0,
       "expires": "",
       "in_welcome_draw": true,
-      "chance": 1,
+      "chance": -5,
       "label_ar": "توصيل مجاني",
       "label_fr": "Livraison offerte"
     }
