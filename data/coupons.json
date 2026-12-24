@@ -1,5 +1,5 @@
 {
-  "enabled": true,
+  "enabled": false,
   "auto_apply": true,
   "sale": {
     "active": false,
@@ -14,7 +14,7 @@
   "codes": [
     {
       "code": "MYZINA5",
-      "active": true,
+      "active": false,
       "type": "percent",
       "value": 5,
       "min_order": 0,
@@ -44,7 +44,7 @@
       "min_order": 0,
       "expires": "",
       "in_welcome_draw": true,
-      "chance": -5,
+      "chance": 1,
       "label_ar": "توصيل مجاني",
       "label_fr": "Livraison offerte"
     }
