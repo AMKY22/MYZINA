@@ -640,6 +640,28 @@ body:has(#sale_banner[style*="block"]) .lang-switch{top:62px;}
 .coupon-row input::placeholder{text-transform:none;}
 .coupon-row button{background:var(--gold);color:var(--dark);border:none;border-radius:10px;font:inherit;font-weight:900;padding:0 18px;cursor:pointer;}
 #coupon_msg{font-size:.85rem;margin-top:6px;color:var(--gold2);}
+.order-merged .summary-item{color:var(--ink);gap:10px;border-bottom:0;}
+.summary-line{border-bottom:1px solid rgba(74,4,4,.12);padding-bottom:.6rem;}
+.sum-photo{display:block;width:100%;max-width:190px;margin:0 auto;border-radius:14px;}
+.sum-small{width:52px;height:52px;object-fit:cover;border-radius:10px;}
+.sum-thumbs{display:flex;flex-wrap:wrap;gap:6px;margin-top:.4rem;}
+.sum-thumbs span{position:relative;width:44px;height:44px;}
+.sum-thumbs img{width:100%;height:100%;object-fit:cover;border-radius:8px;}
+.sum-thumbs b{position:absolute;bottom:-3px;inset-inline-end:-3px;background:var(--burg);color:#fff;border-radius:9px;font-size:.66rem;padding:0 4px;}
+.order-merged .total-label,.order-merged #coupon_msg{color:var(--burg);}
+.order-merged #sum_discount_row{color:var(--burg)!important;}
+.order-merged .summary-empty{color:var(--muted);}
+#order_container.order-container{display:block;max-width:640px;margin-inline:auto;}
+#step1_foot.sticky{position:sticky;bottom:0;z-index:50;background:rgba(20,6,0,.96);border-radius:16px;padding:.5rem .5rem 0;}
+#step1_foot.sticky .plan-list{display:flex;flex-wrap:nowrap;justify-content:safe center;gap:6px;margin:0 0 6px;overflow-x:auto;}
+#step1_foot.sticky .plan-chip{flex:none;}
+#step1_foot.sticky .plan-list>.bx-label{display:none;}
+#step1_foot.sticky .plan-chip{margin:0;font-size:.72rem;padding-block:2px;}
+#coffret #step1_foot.sticky .step1-cta{padding:0 0 .5rem;}
+#step1_foot.sticky .step1-next-btn{padding:11px 36px;font-size:1rem;}
+#shipping_info_box{margin-bottom:1.2rem;}
+@media(max-width:768px){#step1_foot.sticky{bottom:calc(var(--tab-h) + env(safe-area-inset-bottom));}}
+#custom_wrap{display:block;margin:0 auto 1rem;max-width:740px;}
 </style>
 <script>
 /* myzina.org currently shows this site inside a frame, which makes phones use the computer view.
@@ -810,9 +832,12 @@ document.addEventListener('click', function(e){
     <div class="rz-wrap" id="ready_first" style="display:none;"></div>
     <div class="c-panel-title"><h2 data-key="cp1_h2">Choisissez votre format</h2><p data-key="cp1_p">Chaque coffret est une expérience unique !</p></div>
     <div class="box-grid" id="box_grid_container"></div>
+    <div id="step1_foot">
     <div class="plan-list" id="plan_list"></div>
     <p class="c-err-msg" id="c_err1" data-key="c_err1">Veuillez sélectionner un format pour continuer.</p>
-    <div class="step1-cta"><button class="step1-next-btn" id="step1_next_btn" onclick="chocoGoToStep(2)" data-key="cp1_next">Choisir mes chocolats →</button></div>
+    <div class="step1-cta"><button class="step1-next-btn" id="step1_next_btn" onclick="step1Next()">Choisir mes chocolats →</button></div>
+    </div>
+    <div class="box-grid" id="custom_wrap"></div>
   </div>
   <div class="c-panel" id="cpanel2">
     <div class="c-panel-title"><h2 data-key="cp2_h2">Choisissez vos chocolats</h2><p data-key="cp2_p">Appuyez sur + pour ajouter.</p></div>
@@ -918,75 +943,15 @@ document.addEventListener('click', function(e){
   </div>
   <div class="order-container" id="order_container">
 
-    <div class="summary-card reveal">
-      <span class="summary-title" data-key="sum_title">Récapitulatif de votre Panier</span>
-      <div id="checkout_box_note" class="recap-box-note" style="display:none;"></div>
-      <div id="summary_items_list"><p class="summary-empty" data-key="cart_empty">Aucun produit sélectionné...</p></div>
-      <div id="coupon_box" style="display:none;">
-        <div class="coupon-row"><input type="text" id="coupon_input" autocomplete="off" autocapitalize="characters"><button type="button" id="coupon_btn" onclick="applyCoupon()"></button></div>
-        <div id="coupon_msg"></div>
-      </div>
-      <div class="summary-total-box">
-        <div class="summary-item"><span data-key="sum_subtotal_lbl">Sous-total</span><span id="sum_subtotal" style="font-family:'Josefin Sans',sans-serif;">0 DA</span></div>
-        <div class="summary-item" id="sum_discount_row" style="display:none;color:var(--gold2);font-weight:700;"><span id="sum_discount_name">Remise</span><span id="sum_discount" style="font-family:'Josefin Sans',sans-serif;">-0 DA</span></div>
-        <div class="summary-item"><span data-key="sum_shipping_lbl">Frais de Livraison</span><span id="sum_shipping" style="font-family:'Josefin Sans',sans-serif;">0 DA</span></div>
-        <div class="total-row">
-          <span class="total-label" data-key="sum_total_lbl">Total Général</span>
-          <span class="total-val" id="sum_total_final">0 DA</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="order-form-card reveal s1">
+    <div class="order-form-card order-merged reveal">
       <div class="order-form-header">
         <span class="order-form-header-icon">📋</span>
-        <span class="order-form-header-title" data-key="form_header">Informations de Commande</span>
+        <span class="order-form-header-title" data-key="sum_title">Récapitulatif de votre Panier</span>
       </div>
       <div class="order-form-body">
-
-        <div class="form-section-title" data-key="delivery_title">1. Mode de réception</div>
-        <div class="delivery-toggle">
-          <button class="del-opt selected" id="opt_delivery" onclick="selectDelivery('livraison')">
-            <span class="do-icon">🚚</span>
-            <span class="do-title" data-key="del_home">Livraison</span>
-            <span class="do-sub" data-key="del_home_sub">À domicile</span>
-          </button>
-          <button class="del-opt" id="opt_pickup" onclick="selectDelivery('retrait')">
-            <span class="do-icon">🏪</span>
-            <span class="do-title" data-key="del_store">Retrait</span>
-            <span class="do-sub" data-key="del_store_sub">En boutique</span>
-          </button>
-        </div>
-
-        <div id="section_livraison">
-          <div class="form-row double">
-            <div class="form-group">
-              <label data-key="lbl_wilaya">Wilaya *</label>
-              <select id="f_wilaya">
-                <option value="" data-key="sel_wilaya_ph">-- Sélectionner --</option>
-              </select>
-            </div>
-            <div class="form-group">
-              <label data-key="lbl_address">Adresse *</label>
-              <input type="text" id="f_address" data-ph="ph_address" placeholder="Coller votre localisation ici">
-            </div>
-          </div>
-          <div id="shipping_info_box" style="background:rgba(74,4,4,.06);border-left:3px solid var(--gold);padding:12px 16px;border-radius:0 10px 10px 0;font-size:.88rem;color:var(--ink);line-height:1.7;"></div>
-        </div>
-
-        <div id="section_retrait" style="display:none;">
-          <div class="retrait-note">
-            <span class="rn-icon">🏪</span>
-            <div>
-              <div class="rn-title" data-key="retrait_title">Retrait Boutique — El Mouradia, Alger</div>
-              <div class="rn-sub" data-key="retrait_sub">Confirmation WhatsApp sous 2h. Délai de préparation : 24h–48h. Règlement sur place à la récupération (espèces, Dahabia, CIB).</div>
-            </div>
-          </div>
-        </div>
-
-        <div style="margin-top:1.5rem;">
-          <div class="form-section-title" data-key="info_title">2. Vos Informations</div>
-          <form id="order_form" onsubmit="handleOrder(event)">
+        <div id="checkout_box_note" class="recap-box-note" style="display:none;"></div>
+        <div id="summary_items_list"><p class="summary-empty" data-key="cart_empty">Aucun produit sélectionné...</p></div>
+        <form id="order_form" onsubmit="handleOrder(event)">
             <input type="hidden" name="_subject" value="Nouvelle Commande - MyZina">
             <input type="hidden" name="_template" value="table">
             <input type="hidden" name="_captcha" value="false">
@@ -994,6 +959,11 @@ document.addEventListener('click', function(e){
             <input type="hidden" name="Contenu_Commande" id="hidden_cart_data">
             <input type="hidden" name="Total_Final" id="hidden_total_val">
 
+            <div id="coupon_box" style="display:none;">
+        <div class="coupon-row"><input type="text" id="coupon_input" onkeydown="if(event.key==='Enter'){event.preventDefault();applyCoupon();}" autocomplete="off" autocapitalize="characters"><button type="button" id="coupon_btn" onclick="applyCoupon()"></button></div>
+        <div id="coupon_msg"></div>
+      </div>
+            <div class="form-section-title" data-key="info_title" style="margin-top:1.5rem;">Vos Informations</div>
             <div class="form-row double">
               <div class="form-group">
                 <label for="f_name" data-key="lbl_name">Nom & Prénom *</label>
@@ -1003,6 +973,28 @@ document.addEventListener('click', function(e){
                 <label for="f_phone" data-key="lbl_phone">Téléphone *</label>
                 <input type="tel" inputmode="tel" autocomplete="tel" id="f_phone" name="Telephone" required placeholder="0550 00 00 00">
               </div>
+            </div>
+            <div class="form-group" style="margin-bottom:1.2rem;">
+              <label for="f_wilaya" data-key="lbl_wilaya">Lieu de livraison *</label>
+              <select id="f_wilaya">
+                <option value="" data-key="sel_wilaya_ph">-- Sélectionner --</option>
+              </select>
+            </div>
+            <div id="section_livraison">
+              <div class="form-group">
+              <label data-key="lbl_address">Adresse *</label>
+              <input type="text" id="f_address" data-ph="ph_address" placeholder="Coller votre localisation ici">
+            </div>
+              <div id="shipping_info_box" style="background:rgba(74,4,4,.06);border-left:3px solid var(--gold);padding:12px 16px;border-radius:0 10px 10px 0;font-size:.88rem;color:var(--ink);line-height:1.7;"></div>
+            </div>
+            <div id="section_retrait" style="display:none;">
+              <div class="retrait-note">
+            <span class="rn-icon">🏪</span>
+            <div>
+              <div class="rn-title" data-key="retrait_title">Retrait Boutique — El Mouradia, Alger</div>
+              <div class="rn-sub" data-key="retrait_sub">Confirmation WhatsApp sous 2h. Délai de préparation : 24h–48h. Règlement sur place à la récupération (espèces, Dahabia, CIB).</div>
+            </div>
+          </div>
             </div>
             <div class="form-group" id="occasion_group" style="margin-bottom:1.2rem;display:none;">
               <label for="f_occasion" data-key="lbl_occasion">Occasion</label>
@@ -1018,13 +1010,21 @@ document.addEventListener('click', function(e){
               <label for="f_message" data-key="lbl_message">Demandes Spécifiques</label>
               <textarea id="f_message" name="Message" placeholder="Personnalisation, souhaits particuliers..." data-ph-fr="Personnalisation, souhaits particuliers..." data-ph-ar="تخصيص، طلبات خاصة..."></textarea>
             </div>
+            <div class="summary-total-box">
+        <div class="summary-item"><span data-key="sum_subtotal_lbl">Sous-total</span><span id="sum_subtotal" style="font-family:'Josefin Sans',sans-serif;">0 DA</span></div>
+        <div class="summary-item" id="sum_discount_row" style="display:none;color:var(--gold2);font-weight:700;"><span id="sum_discount_name">Remise</span><span id="sum_discount" style="font-family:'Josefin Sans',sans-serif;">-0 DA</span></div>
+        <div class="summary-item"><span data-key="sum_shipping_lbl">Frais de Livraison</span><span id="sum_shipping" style="font-family:'Josefin Sans',sans-serif;">0 DA</span></div>
+        <div class="total-row">
+          <span class="total-label" data-key="sum_total_lbl">Total Général</span>
+          <span class="total-val" id="sum_total_final">0 DA</span>
+        </div>
+      </div>
             <button type="submit" class="submit-btn" id="submit_btn">
               <span class="spinner" id="form_spinner"></span>
               <span id="btn_text" data-key="btn_confirm">Confirmer ma Commande ✦</span>
             </button>
             <div id="form_msg" style="margin-top:16px;text-align:center;font-weight:800;font-size:1rem;"></div>
-          </form>
-        <!-- WhatsApp note — replaces payment section -->
+          <!-- WhatsApp note — replaces payment section -->
         <div class="wa-order-note" style="margin-top:1.5rem;">
           <span class="wa-icon">💬</span>
           <div>
@@ -1032,8 +1032,7 @@ document.addEventListener('click', function(e){
             <div class="wa-note-sub" data-key="wa_note_sub">Après confirmation de votre commande, notre équipe vous contactera via <strong>WhatsApp au +213 553 60 48 49</strong> pour valider votre commande. Le règlement s'effectue à la livraison ou à la récupération en boutique.</div>
           </div>
         </div>
-        </div>
-
+</form>
       </div>
     </div>
   </div>
@@ -1283,7 +1282,7 @@ async function loadData(){
   ['fr','ar'].forEach(l=>{
     CHOCO_DATA[l]={
       chocolates:d.chocolates.chocolates.map(c=>({id:c.id,name:c['name_'+l]||c.name_fr,desc:c['desc_'+l]||c.desc_fr,img:c.img,price_per:c.price})),
-      box_sizes:d.chocolates.box_sizes.map(b=>({size:b.size,label:b['label_'+l]||b.label_fr,badge:b['badge_'+l]??b.badge_fr??'',discount:(b.discount_percent||0)/100})),
+      box_sizes:[...d.chocolates.box_sizes].filter(b=>b.size>0).sort((a,b)=>a.size-b.size).map(b=>({size:b.size,label:b['label_'+l]||b.label_fr||(l==='ar'?'قطعة':'pièces'),badge:b['badge_'+l]??b.badge_fr??'',discount:(b.discount_percent||0)/100})),
       custom:(cb=>({enabled:!!cb.enabled,min:Number(cb.min)||31,max:Number(cb.max)||200,discount:(Number(cb.discount_percent)||0)/100}))(d.chocolates.custom_box||{})
     };
   });
@@ -1508,7 +1507,7 @@ function scrollToAnchor(id){
 let draftIds=[], checkoutTimer=null;
 function editSelection(){
   const hasBoxes=boxes.some(b=>getBoxTypes(b.size).length>0);
-  chocoGoToStep(hasBoxes?3:2);
+  chocoGoToStep(boxes.every(b=>b.ready)?1:hasBoxes?3:2);
 }
 function showCheckout(){
   document.getElementById('checkout_slot').appendChild(document.getElementById('order_container'));
@@ -1550,6 +1549,9 @@ function populateZones(){
   const sel=document.getElementById('f_wilaya'),zones=getZones();
   const keep=zones.length===1?'0':sel.value;
   while(sel.options.length>1)sel.remove(1);
+  const pk=document.createElement('option');pk.value='retrait';
+  pk.textContent='🏪 '+(currentLang==='ar'?'استلام من المحل':'Retrait en boutique')+' — '+(SETTINGS['store_area_'+currentLang]||'');
+  sel.appendChild(pk);
   zones.forEach((z,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=`${loc(z)} — ${money(z.price)} DA`;sel.appendChild(o);});
   sel.value=keep;
 }
@@ -1771,7 +1773,7 @@ function setupEvents(){
   document.getElementById('qty_minus').addEventListener('click',()=>{if(currentSel.qty>MIN_QTY){currentSel.qty--;document.getElementById('m_qty_val').value=currentSel.qty;updateLineTotalPreview();}});
   document.getElementById('m_qty_val').addEventListener('change',e=>{let v=parseInt(e.target.value);if(isNaN(v)||v<MIN_QTY)v=MIN_QTY;currentSel.qty=v;e.target.value=v;updateLineTotalPreview();});
   document.getElementById('add_to_cart_btn').addEventListener('click',addToCart);
-  document.getElementById('f_wilaya').addEventListener('change',updateCartUI);
+  document.getElementById('f_wilaya').addEventListener('change',e=>selectDelivery(e.target.value==='retrait'?'retrait':'livraison'));
   const sl=document.getElementById('promo_slider_section');
   let tx=0;
   sl.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;},{passive:true});
@@ -1791,7 +1793,7 @@ function addToCart(){
   const up=v.prix_promo||v.prix,vk=`${p.id}_${v.key}`;
   const ex=cart.find(x=>x.variantKey===vk);
   if(ex)ex.qty+=currentSel.qty;
-  else cart.push({id:Date.now(),variantKey:vk,productId:p.id,name:p[currentLang]||p.fr,variantName:v[currentLang]||v.fr,variant:v.key,qty:currentSel.qty,price:up,originalPrice:v.prix_promo?v.prix:null});
+  else cart.push({id:Date.now(),variantKey:vk,productId:p.id,name:p[currentLang]||p.fr,variantName:v[currentLang]||v.fr,variant:v.key,qty:currentSel.qty,price:up,thumb:v.img||p.img,originalPrice:v.prix_promo?v.prix:null});
   fbq('track','AddToCart',{value:2.9,currency:'DZD',content_type:'product',content_ids:[p.id],contents:[{id:p.id,quantity:currentSel.qty}]});
   confetti({particleCount:80,spread:90,origin:{y:.75},colors:['#c9993a','#e8c86d','#fff','#4a0404']});
   closeModal();updateCartUI();showNotif(currentLang==='fr'?'✓ Ajouté !':'✓ تمت الإضافة!');
@@ -1812,7 +1814,9 @@ function updateCartUI(){
     list.innerHTML=cart.map(item=>{
       const base=item.price*item.qty;subtotal+=base;pieces+=item.qty;
       cartText+=`${item.qty}x ${item.name} (${item.details||item.variantName}) - ${base} DA\n`;
-      return `<div class="summary-item"><span style="flex:1;">${item.qty}× ${esc(item.name)}<br><small style="opacity:.55;font-size:.82em;">${esc(item.variantName)}</small></span><span style="white-space:nowrap;font-family:'Josefin Sans',sans-serif;">${base.toLocaleString()} DA <button type="button" onclick="removeItem(${item.id})" style="color:#e74c3c;font-weight:bold;margin-${currentLang==='ar'?'right':'left'}:7px;cursor:pointer;font-size:1.1rem;background:none;border:none;vertical-align:middle;">✕</button></span></div>`;
+      const sub=item.isChocoBox?item.shown:item.variantName;
+      const pics=(item.photo?photoHtml(item.photo,item.name,'sum-photo'):'')+((item.thumbs||[]).length?`<div class="sum-thumbs">${item.thumbs.map(c=>`<span><img src="${esc(c.img)}" alt="${esc(c.name)}" title="${esc(c.name)}"><b>×${c.qty}</b></span>`).join('')}</div>`:'');
+      return `<div class="summary-line"><div class="summary-item">${item.thumb?photoHtml(item.thumb,item.name,'sum-small'):''}<span style="flex:1;">${item.qty}× ${esc(item.name)}${sub?`<br><small style="opacity:.6;font-size:.82em;">${esc(sub)}</small>`:''}</span><span style="white-space:nowrap;font-family:'Josefin Sans',sans-serif;">${base.toLocaleString()} DA <button type="button" onclick="removeItem(${item.id})" style="color:#e74c3c;font-weight:bold;margin-${currentLang==='ar'?'right':'left'}:7px;cursor:pointer;font-size:1.1rem;background:none;border:none;vertical-align:middle;">✕</button></span></div>${pics}</div>`;
     }).join('');
   }
   let shipping=0;
@@ -1841,8 +1845,6 @@ function updateCartUI(){
 
 function selectDelivery(mode){
   deliveryMode=mode;
-  document.getElementById('opt_delivery').classList.toggle('selected',mode==='livraison');
-  document.getElementById('opt_pickup').classList.toggle('selected',mode==='retrait');
   document.getElementById('section_livraison').style.display=mode==='livraison'?'block':'none';
   document.getElementById('section_retrait').style.display=mode==='retrait'?'block':'none';
   document.getElementById('h_delivery_mode').value=mode==='livraison'?'Livraison à domicile':'Retrait en boutique';
@@ -1906,7 +1908,7 @@ async function handleOrder(e){
         checkoutTimer=setTimeout(()=>{renderBoxSizes();renderChocoCards();chocoGoToStep(1,true);},9000);
       }
       document.getElementById('f_address').value='';document.getElementById('f_wilaya').value='';
-      populateZones();updateCartUI();
+      populateZones();selectDelivery('livraison');
       setTimeout(()=>{msg.innerHTML='';},9000);
     }else{let j={};try{j=await r.json();}catch(_){}console.error('Formspree error',r.status,j);const em=(j.errors&&j.errors.map(x=>x.message).join(' | '))||j.error||'';throw new Error('HTTP '+r.status+(em?' - '+em:''));}
   }catch(err){
@@ -1926,7 +1928,6 @@ function addPlan(size){
   const t=TRANS[currentLang];
   if(plan.length>=10){showChocoToast(t.plan_max,true);return;}
   plan.push(size);document.getElementById('c_err1').style.display='none';renderBoxSizes();
-  document.getElementById('step1_next_btn').scrollIntoView({behavior:'smooth',block:'nearest'});
   showChocoToast(`${t.recap_box_lbl} ${plan.length} · ${size} ${pieceLabel()}`,false);
 }
 function removePlan(i){plan.splice(i,1);if(i<boxes.length)boxes.splice(i,1);curBox=0;renderBoxSizes();}
@@ -1936,6 +1937,8 @@ function addCustomPlan(){
   if(isNaN(v)||v<c.min||v>c.max){showChocoToast(t.cz_err.replace('{min}',c.min).replace('{max}',c.max),true);return;}
   addPlan(v);
 }
+function allFull(){return plan.length>0&&plan.every((s,i)=>boxes[i]&&boxes[i].size===s&&boxTotal(boxes[i])===s);}
+function step1Next(){chocoGoToStep(allFull()?3:2);}
 function chocoGoToStep(step,noScroll){
   const t=TRANS[currentLang];
   clearTimeout(checkoutTimer);
@@ -2012,16 +2015,15 @@ function pickReady(i){
   bx.ready=r?readyKey(r):null;
   document.getElementById('c_err2').style.display='none';
   renderChocoCards();
-  if(r)counterNext();
 }
 function addReadyBox(i){
   const r=getReadyBoxes()[i];if(!r)return;
   if(plan.length>=10){showChocoToast(TRANS[currentLang].plan_max,true);return;}
   plan.push(money(r.size));syncBoxes();
   boxes[boxes.length-1].ready=readyKey(r);
+  document.getElementById('c_err1').style.display='none';
   renderBoxSizes();
-  if(boxes.every(b=>boxTotal(b)===b.size))chocoGoToStep(3);
-  else showChocoToast(`${loc(r)} ✓`,false);
+  showChocoToast(`${loc(r)} ✓`,false);
 }
 
 /* after validating: banner, confetti, go to the order form */
@@ -2034,12 +2036,15 @@ function finishCoffret(){
 
 function renderBoxSizes(){
   renderReadyFirst();
+  if(plan.length)syncBoxes();
   const data=CHOCO_DATA[currentLang],t=TRANS[currentLang];
   const count=s=>plan.filter(x=>x===s).length;
   let html=data.box_sizes.map(b=>`<div class="box-card${count(b.size)?' selected':''}" onclick="addPlan(${b.size})">${b.badge?`<span class="box-badge">${b.badge}</span>`:''}<span class="box-check">×${count(b.size)}</span><div class="box-num">${b.size}</div><div class="box-label">${b.label}</div>${b.discount>0?`<div class="box-discount-pill">-${Math.round(b.discount*100)}%</div>`:''}</div>`).join('');
   const c=data.custom;
-  if(c&&c.enabled)html+=`<div class="box-card box-custom"><label class="bx-label" for="cz_input">${t.cz_lbl.replace('{min}',c.min).replace('{max}',c.max)}</label>${c.discount>0?`<span class="box-discount-pill">-${Math.round(c.discount*100)}%</span>`:''}<input type="number" id="cz_input" inputmode="numeric" min="${c.min}" max="${c.max}" placeholder="${c.min}+"><button type="button" class="cz-add" onclick="addCustomPlan()">${t.cz_add}</button></div>`;
+  document.getElementById('custom_wrap').innerHTML=c&&c.enabled?`<div class="box-card box-custom"><label class="bx-label" for="cz_input">${t.cz_lbl.replace('{min}',c.min).replace('{max}',c.max)}</label>${c.discount>0?`<span class="box-discount-pill">-${Math.round(c.discount*100)}%</span>`:''}<input type="number" id="cz_input" inputmode="numeric" min="${c.min}" max="${c.max}" placeholder="${c.min}+"><button type="button" class="cz-add" onclick="addCustomPlan()">${t.cz_add}</button></div>`:'';
   document.getElementById('box_grid_container').innerHTML=html;
+  document.getElementById('step1_foot').classList.toggle('sticky',plan.length>0);
+  document.getElementById('step1_next_btn').textContent=allFull()?t.cnt_next:t.cp1_next;
   document.getElementById('plan_list').innerHTML=plan.length?`<span class="bx-label">${t.plan_lbl}</span>`+plan.map((s,i)=>`<span class="plan-chip">${t.recap_box_lbl} ${i+1} · ${s} ${pieceLabel()}${getReady(boxes[i])?' · '+esc(loc(getReady(boxes[i]))):''}<button type="button" onclick="removePlan(${i})" aria-label="✕">✕</button></span>`).join(''):'';
 }
 function renderChocoCards(){
@@ -2111,7 +2116,9 @@ function validateCoffret(){
     }
     const short=itemsStr.length>80?itemsStr.slice(0,80)+'…':itemsStr;
     draftIds.push(Date.now()+i);
-    cart.push({id:draftIds[i],variantKey:`choco_box_${bx.size}_${Date.now()}_${i}`,productId:'choco_box',name:`🍫 ${boxLabel}${discInfo}`,variantName:[...parts,short].join(' · '),details:[...parts,itemsStr].join(' | '),variant:`box_${bx.size}`,qty:1,price:final,originalPrice:discount>0?base+extras:null,isChocoBox:true});
+    cart.push({id:draftIds[i],variantKey:`choco_box_${bx.size}_${Date.now()}_${i}`,productId:'choco_box',name:`🍫 ${boxLabel}${discInfo}`,variantName:[...parts,short].join(' · '),details:[...parts,itemsStr].join(' | '),variant:`box_${bx.size}`,qty:1,price:final,originalPrice:discount>0?base+extras:null,isChocoBox:true,shown:parts.join(' · '),
+      photo:ready?ready.photo:(chosen?boxPhoto(chosen):''),
+      thumbs:ready?[]:items.map(c=>({img:c.img,name:c.name,qty:bx.q[c.id]}))});
   });
   fbq('track','AddToCart',{value:2.9,currency:'DZD',content_type:'product',content_ids:['choco_box'],contents:[{id:'choco_box',quantity:boxes.length}]});
   finishCoffret();

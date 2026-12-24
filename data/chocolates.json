@@ -115,7 +115,7 @@
     }
   ],
   "custom_box": {
-    "enabled": true,
+    "enabled": false,
     "min": 31,
     "max": 200,
     "discount_percent": 10
