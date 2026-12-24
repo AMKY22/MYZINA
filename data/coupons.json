@@ -14,7 +14,7 @@
   "codes": [
     {
       "code": "MYZINA5",
-      "active": false,
+      "active": true,
       "type": "percent",
       "value": 5,
       "min_order": 0,
