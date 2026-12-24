@@ -117,6 +117,8 @@ content:
           values:
             - { value: ar, label: "العربية (Arabe)" }
             - { value: fr, label: Français }
+      - { name: show_occasion, label: "Formulaire : afficher le champ « Occasion » / إظهار خانة المناسبة", type: boolean }
+      - { name: show_delivery_hint, label: "Formulaire : afficher la note « Choisissez votre zone » / إظهار ملاحظة اختيار المنطقة", type: boolean }
       - { name: choco_card_img, label: "Photo de la carte « Composer mon Coffret » (parmi les produits)", type: image }
       - { name: font_ar_google, label: "Police arabe : nom Google Fonts (ex Tajawal) — vide = police actuelle", type: string }
       - { name: font_ar_file, label: "Police arabe : votre fichier (remplace le nom Google)", type: file, options: { media: fonts } }
