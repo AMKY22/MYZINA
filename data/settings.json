@@ -11,6 +11,8 @@
   "logo_header": "images/logo-header.png",
   "logo_footer": "images/logo-footer.png",
   "logo_choco": "images/logo-choco.png",
+  "show_occasion": false,
+  "show_delivery_hint": false,
   "default_lang": "ar",
   "choco_card_img": "images/Firefly_Gemini Flash_generer photo affiche bniwen sans ecritures 230901.webp",
   "font_ar_google": "",

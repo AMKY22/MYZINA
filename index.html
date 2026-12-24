@@ -510,6 +510,8 @@ header .divider-line{margin:.9rem 0 0;}
 #coffret .box-grid{margin-bottom:1rem;}
 .main-nav{background:var(--burg);padding:.8rem 0;border-bottom:1px solid rgba(201,153,58,.2);}
 .main-nav nav{margin-top:0;}
+.order-embedded .reveal{opacity:1!important;transform:none!important;transition:none!important;}
+#coffret.at-checkout .choco-hero-strip{display:none;}
 .order-embedded{background:var(--parchment);color:var(--ink);padding:1rem .8rem 1.5rem;border-radius:22px;margin-top:1rem;}
 .checkout-back{display:block;margin:0 auto 1rem;background:var(--choco-deep);}
 body.counter-on #wa_float,body.counter-on #scroll_top,body.counter-on #cart_bar{display:none;}
@@ -805,12 +807,12 @@ document.addEventListener('click', function(e){
 </div>
 <div class="c-panels-wrap">
   <div class="c-panel active" id="cpanel1">
+    <div class="rz-wrap" id="ready_first" style="display:none;"></div>
     <div class="c-panel-title"><h2 data-key="cp1_h2">Choisissez votre format</h2><p data-key="cp1_p">Chaque coffret est une expérience unique !</p></div>
     <div class="box-grid" id="box_grid_container"></div>
     <div class="plan-list" id="plan_list"></div>
     <p class="c-err-msg" id="c_err1" data-key="c_err1">Veuillez sélectionner un format pour continuer.</p>
     <div class="step1-cta"><button class="step1-next-btn" id="step1_next_btn" onclick="chocoGoToStep(2)" data-key="cp1_next">Choisir mes chocolats →</button></div>
-    <div class="rz-wrap" id="ready_first" style="display:none;"></div>
   </div>
   <div class="c-panel" id="cpanel2">
     <div class="c-panel-title"><h2 data-key="cp2_h2">Choisissez vos chocolats</h2><p data-key="cp2_p">Appuyez sur + pour ajouter.</p></div>
@@ -830,35 +832,9 @@ document.addEventListener('click', function(e){
       <button class="c-cnt-next" onclick="chocoGoToStep(4)" data-key="bx_next">Récap →</button>
     </div>
   </div>
-  <div class="c-panel" id="cpanel4">
-    <div class="c-panel-title"><h2 data-key="cp3_h2">Votre Coffret</h2><p data-key="cp3_p">Vérifiez votre sélection avant de valider.</p></div>
-    <div class="recap-box">
-      <h3 id="recap_title">🍫 Coffret</h3>
-      <p class="recap-sub" data-key="recap_sub">Composition de votre box artisanale</p>
-      <div id="recap_box_note" class="recap-box-note" style="display:none;"></div>
-      <div id="recap_list"></div>
-      <div class="recap-total-block">
-        <div class="recap-total-row">
-          <span class="recap-total-lbl" data-key="recap_total_lbl">Total Coffret</span>
-          <div style="text-align:right;">
-            <div id="recap_orig_wrap" style="display:none;"><span class="recap-orig-price" id="recap_orig_val">0 DA</span></div>
-            <span class="recap-total-price" id="recap_total_val">0 DA</span>
-          </div>
-        </div>
-        <div class="recap-disc-row" id="recap_disc_row" style="display:none;">
-          <span class="recap-disc-lbl" id="recap_disc_lbl">🎉 Réduction</span>
-          <span class="recap-disc-amt" id="recap_disc_amt">-0 DA</span>
-        </div>
-      </div>
-      <div class="recap-actions">
-        <button class="recap-validate-btn" onclick="validateCoffret()" data-key="recap_validate">🛒 Valider & Commander</button>
-        <button class="recap-edit-btn" onclick="chocoGoToStep(2)" data-key="recap_edit">← Modifier ma sélection</button>
-      </div>
-    </div>
-  </div>
   <div class="c-panel" id="cpanel5">
     <div class="order-embedded" id="checkout_slot">
-      <button type="button" class="c-cnt-back checkout-back" id="checkout_back" onclick="chocoGoToStep(4)" data-key="recap_edit">← Modifier ma sélection</button>
+      <button type="button" class="c-cnt-back checkout-back" id="checkout_back" onclick="editSelection()" data-key="recap_edit">← Modifier ma sélection</button>
     </div>
   </div>
 </div>
@@ -942,14 +918,9 @@ document.addEventListener('click', function(e){
   </div>
   <div class="order-container" id="order_container">
 
-    <div id="choco_transfer_banner">
-      <button class="close-banner" onclick="document.getElementById('choco_transfer_banner').style.display='none'">✕</button>
-      <div class="banner-title">🍫 <span id="banner_title_txt"></span></div>
-      <div class="banner-detail" id="banner_detail_txt"></div>
-    </div>
-
     <div class="summary-card reveal">
       <span class="summary-title" data-key="sum_title">Récapitulatif de votre Panier</span>
+      <div id="checkout_box_note" class="recap-box-note" style="display:none;"></div>
       <div id="summary_items_list"><p class="summary-empty" data-key="cart_empty">Aucun produit sélectionné...</p></div>
       <div id="coupon_box" style="display:none;">
         <div class="coupon-row"><input type="text" id="coupon_input" autocomplete="off" autocapitalize="characters"><button type="button" id="coupon_btn" onclick="applyCoupon()"></button></div>
@@ -1013,15 +984,6 @@ document.addEventListener('click', function(e){
           </div>
         </div>
 
-        <!-- WhatsApp note — replaces payment section -->
-        <div class="wa-order-note" style="margin-top:1.5rem;">
-          <span class="wa-icon">💬</span>
-          <div>
-            <div class="wa-note-title" data-key="wa_note_title">Paiement à la livraison / récupération</div>
-            <div class="wa-note-sub" data-key="wa_note_sub">Après confirmation de votre commande, notre équipe vous contactera via <strong>WhatsApp au +213 553 60 48 49</strong> pour valider votre commande. Le règlement s'effectue à la livraison ou à la récupération en boutique.</div>
-          </div>
-        </div>
-
         <div style="margin-top:1.5rem;">
           <div class="form-section-title" data-key="info_title">2. Vos Informations</div>
           <form id="order_form" onsubmit="handleOrder(event)">
@@ -1042,7 +1004,7 @@ document.addEventListener('click', function(e){
                 <input type="tel" inputmode="tel" autocomplete="tel" id="f_phone" name="Telephone" required placeholder="0550 00 00 00">
               </div>
             </div>
-            <div class="form-group" style="margin-bottom:1.2rem;">
+            <div class="form-group" id="occasion_group" style="margin-bottom:1.2rem;display:none;">
               <label for="f_occasion" data-key="lbl_occasion">Occasion</label>
               <select id="f_occasion" name="Occasion">
                 <option value="" data-key="occ_ph">-- Choisir une occasion --</option>
@@ -1062,6 +1024,14 @@ document.addEventListener('click', function(e){
             </button>
             <div id="form_msg" style="margin-top:16px;text-align:center;font-weight:800;font-size:1rem;"></div>
           </form>
+        <!-- WhatsApp note — replaces payment section -->
+        <div class="wa-order-note" style="margin-top:1.5rem;">
+          <span class="wa-icon">💬</span>
+          <div>
+            <div class="wa-note-title" data-key="wa_note_title">Paiement à la livraison / récupération</div>
+            <div class="wa-note-sub" data-key="wa_note_sub">Après confirmation de votre commande, notre équipe vous contactera via <strong>WhatsApp au +213 553 60 48 49</strong> pour valider votre commande. Le règlement s'effectue à la livraison ou à la récupération en boutique.</div>
+          </div>
+        </div>
         </div>
 
       </div>
@@ -1141,10 +1111,10 @@ document.addEventListener('click', function(e){
         <div class="nutrition-grid" id="m_nutrition"></div>
         <div class="modal-divider"></div>
         <div class="qty-section">
-          <span class="qty-label" data-key="qty_lbl">Quantité (Minimum 5 pièces)</span>
+          <span class="qty-label" data-key="qty_lbl">Quantité (Minimum 10 pièces)</span>
           <div class="qty-control">
             <button id="qty_minus" type="button">−</button>
-            <input type="number" id="m_qty_val" value="5" min="5">
+            <input type="number" id="m_qty_val" value="10" min="10">
             <button id="qty_plus" type="button">+</button>
           </div>
           <div class="cart-total-preview">
@@ -1325,6 +1295,9 @@ function applySettings(){
   const wa=document.getElementById('wa_float');if(wa)wa.href='https://wa.me/'+S.whatsapp_number;
   const tw=document.getElementById('tab_wa');if(tw)tw.href='https://wa.me/'+S.whatsapp_number;
   const set=(id,v)=>{const e=document.getElementById(id);if(e&&v!==undefined)e.textContent=v;};
+  const occ=!!S.show_occasion;
+  document.getElementById('occasion_group').style.display=occ?'':'none';
+  document.getElementById('f_occasion').disabled=!occ;
   set('ft_address',S['address_'+l]||S.address_fr);set('ft_phone',S.phone_display);set('ft_email',S.email);
   [['logo_header_img','logo_header'],['logo_footer_img','logo_footer'],['logo_choco_img','logo_choco']].forEach(([id,k])=>{const e=document.getElementById(id);if(e&&S[k])e.setAttribute('src',S[k]);});
   document.querySelectorAll('a[href^="mailto:"]').forEach(a=>a.href='mailto:'+S.email);
@@ -1358,7 +1331,8 @@ function snapSlider(){
   else if(sliderPos===N+1){sliderPos=1;placeSlider(false);}
 }
 /* STATE */
-let currentLang='ar', cart=[], currentSel={product:null,variantIndex:0,qty:5};
+const MIN_QTY=10; /* minimum pieces per product (chocolate boxes not concerned) */
+let currentLang='ar', cart=[], currentSel={product:null,variantIndex:0,qty:MIN_QTY};
 let chocoStep=1, plan=[], boxes=[], curBox=0;
 let sliderIndex=0, sliderTimer=null;
 let deliveryMode='livraison';
@@ -1522,7 +1496,6 @@ function toggleLang(){
   setDocLang();
   renderProducts();renderBoxSizes();renderChocoCards();renderTrustBar();populateZones();renderBoxStep();
   applyTranslations();updateSliderText();renderPromo();updateCartUI();
-  if(chocoStep>=4&&boxes.length)renderRecap();
 }
 /* The builder lives on the home page. These buttons just scroll to it (the selection is kept). */
 function scrollToBuilder(){document.getElementById('coffret').scrollIntoView({behavior:'smooth'});}
@@ -1533,23 +1506,29 @@ function scrollToAnchor(id){
 }
 /* The single order form moves into the builder for the last step, and back afterwards */
 let draftIds=[], checkoutTimer=null;
+function editSelection(){
+  const hasBoxes=boxes.some(b=>getBoxTypes(b.size).length>0);
+  chocoGoToStep(hasBoxes?3:2);
+}
 function showCheckout(){
   document.getElementById('checkout_slot').appendChild(document.getElementById('order_container'));
   document.getElementById('checkout_back').style.display='';
-  chocoStep=5;updateStepper(5);scrollToBuilder();
+  chocoStep=5;updateStepper(5);
+  const note=document.getElementById('checkout_box_note'),m=boxSkippedNote();
+  note.textContent=m;note.style.display=m?'block':'none';
+  document.getElementById('checkout_slot').scrollIntoView({behavior:'auto',block:'start'});
   document.dispatchEvent(new Event('mz:step'));
 }
 function leaveCheckout(){
   document.getElementById('commande').appendChild(document.getElementById('order_container'));
-  document.getElementById('choco_transfer_banner').style.display='none';
   cart=cart.filter(x=>!draftIds.includes(x.id));draftIds=[];
   updateCartUI();
 }
 function updateStepper(step){
   const hasBoxes=boxes.length?boxes.some(b=>getBoxTypes(b.size).length>0):getBoxTypes(0).length>0;
-  [1,2,3,4,5].forEach(i=>document.getElementById('cpanel'+i).classList.toggle('active',i===step));
+  [1,2,3,5].forEach(i=>document.getElementById('cpanel'+i).classList.toggle('active',i===step));
   [1,2,3,4].forEach(i=>{
-    document.getElementById('csi'+i).classList.toggle('active',i===step);
+    document.getElementById('csi'+i).classList.toggle('active',i===step||(i===4&&step===5));
     document.getElementById('csi'+i).classList.toggle('done',i<step);
     document.getElementById('csc'+i).textContent=i<step?'✓':(!hasBoxes&&i===4?3:i);
   });
@@ -1557,6 +1536,7 @@ function updateStepper(step){
   document.getElementById('csi3').style.display=hasBoxes?'':'none';
   document.getElementById('csconn3').style.display=hasBoxes?'':'none';
   document.getElementById('c_counter').style.display=step===2?'grid':'none';
+  document.getElementById('coffret').classList.toggle('at-checkout',step===5);
 }
 /* HELPERS */
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -1576,6 +1556,7 @@ function populateZones(){
 function isFreeDelivery(zone,subtotal){const min=money(DELIVERY.free_delivery_threshold);return !zone.never_free&&min>0&&subtotal>=min;}
 function renderShippingInfo(zone){
   const t=TRANS[currentLang],box=document.getElementById('shipping_info_box');
+  box.style.display=zone||SETTINGS.show_delivery_hint?'':'none';
   if(!zone){box.textContent=t.shipping_choose;return;}
   let html=t.shipping_info.replace('{zone}',()=>esc(loc(zone))).replace('{fee}',()=>fmtNum(money(zone.price),currentLang));
   if(!zone.never_free&&money(DELIVERY.free_delivery_threshold)>0)html+=' · '+t.shipping_free_from;
@@ -1728,13 +1709,13 @@ function renderProducts(){
   grid.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
 }
 
-window.openProductVariant=function(e,id,vi){e.stopPropagation();const p=CATALOG.find(x=>x.id===id);if(!p)return;currentSel={product:p,variantIndex:vi,qty:5};openModal(p,vi);};
-window.openProduct=function(id){const p=CATALOG.find(x=>x.id===id);if(!p)return;currentSel={product:p,variantIndex:0,qty:5};openModal(p,0);};
+window.openProductVariant=function(e,id,vi){e.stopPropagation();const p=CATALOG.find(x=>x.id===id);if(!p)return;currentSel={product:p,variantIndex:vi,qty:MIN_QTY};openModal(p,vi);};
+window.openProduct=function(id){const p=CATALOG.find(x=>x.id===id);if(!p)return;currentSel={product:p,variantIndex:0,qty:MIN_QTY};openModal(p,0);};
 
 function openModal(p,si){
   fbq('track','ViewContent',{value:2.9,currency:'DZD',content_type:'product',content_ids:[p.id],content_name:p.fr});
   document.getElementById('m_name').textContent=p[currentLang]||p.fr;
-  document.getElementById('m_qty_val').value=5;
+  document.getElementById('m_qty_val').value=MIN_QTY;
   buildVariantNav(p,si);
   renderVariantDetails(si,false,0);
   const bg=document.getElementById('modal_bg'),m=document.getElementById('modal');
@@ -1787,8 +1768,8 @@ window.handleModalBgClick=function(e){if(e.target===document.getElementById('mod
 
 function setupEvents(){
   document.getElementById('qty_plus').addEventListener('click',()=>{currentSel.qty++;document.getElementById('m_qty_val').value=currentSel.qty;updateLineTotalPreview();});
-  document.getElementById('qty_minus').addEventListener('click',()=>{if(currentSel.qty>5){currentSel.qty--;document.getElementById('m_qty_val').value=currentSel.qty;updateLineTotalPreview();}});
-  document.getElementById('m_qty_val').addEventListener('change',e=>{let v=parseInt(e.target.value);if(isNaN(v)||v<5)v=5;currentSel.qty=v;e.target.value=v;updateLineTotalPreview();});
+  document.getElementById('qty_minus').addEventListener('click',()=>{if(currentSel.qty>MIN_QTY){currentSel.qty--;document.getElementById('m_qty_val').value=currentSel.qty;updateLineTotalPreview();}});
+  document.getElementById('m_qty_val').addEventListener('change',e=>{let v=parseInt(e.target.value);if(isNaN(v)||v<MIN_QTY)v=MIN_QTY;currentSel.qty=v;e.target.value=v;updateLineTotalPreview();});
   document.getElementById('add_to_cart_btn').addEventListener('click',addToCart);
   document.getElementById('f_wilaya').addEventListener('change',updateCartUI);
   const sl=document.getElementById('promo_slider_section');
@@ -1926,7 +1907,6 @@ async function handleOrder(e){
       }
       document.getElementById('f_address').value='';document.getElementById('f_wilaya').value='';
       populateZones();updateCartUI();
-      document.getElementById('choco_transfer_banner').style.display='none';
       setTimeout(()=>{msg.innerHTML='';},9000);
     }else{let j={};try{j=await r.json();}catch(_){}console.error('Formspree error',r.status,j);const em=(j.errors&&j.errors.map(x=>x.message).join(' | '))||j.error||'';throw new Error('HTTP '+r.status+(em?' - '+em:''));}
   }catch(err){
@@ -1959,7 +1939,7 @@ function addCustomPlan(){
 function chocoGoToStep(step,noScroll){
   const t=TRANS[currentLang];
   clearTimeout(checkoutTimer);
-  if(chocoStep===5){leaveCheckout();chocoStep=4;}
+  if(chocoStep===5){leaveCheckout();chocoStep=3;}
   if(step>1&&!plan.length){document.getElementById('c_err1').style.display='block';return;}
   document.getElementById('c_err1').style.display='none';
   if(step>1)syncBoxes();
@@ -1985,7 +1965,7 @@ function chocoGoToStep(step,noScroll){
       e.textContent=t.bx_box_err.replace('{n}',bad+1).replace('{err}',boxError(boxes[bad]));
       e.style.display='block';return;
     }
-    renderRecap();
+    validateCoffret();return;
   }
   if(step===2){
     if(chocoStep===1){const i=boxes.findIndex(b=>boxTotal(b)!==b.size);curBox=i<0?0:i;}
@@ -1997,8 +1977,8 @@ function chocoGoToStep(step,noScroll){
 }
 /* READY BOXES — edited in data/boxes.json. A ready box is a pre-made assortment for one size. */
 const RZ_TXT={
-  fr:{rz_heading:'Ou prenez un coffret prêt',rz_own_title:'Personnaliser mon coffret',rz_own_sub:'Je choisis mes chocolats',rz_choose:'Choisir ce coffret',rz_label:'Coffret prêt'},
-  ar:{rz_heading:'أو اختر علبة جاهزة',rz_own_title:'صمّم علبتك',rz_own_sub:'أختار الشوكولاطة بنفسي',rz_choose:'اختر هذه العلبة',rz_label:'علبة جاهزة'}
+  fr:{rz_heading:'Prenez un coffret prêt ou personnalisez le vôtre',rz_own_title:'Personnaliser mon coffret',rz_own_sub:'Je choisis mes chocolats',rz_choose:'Choisir ce coffret',rz_label:'Coffret prêt'},
+  ar:{rz_heading:'خذ علبة جاهزة أو صمّم علبتك',rz_own_title:'صمّم علبتك',rz_own_sub:'أختار الشوكولاطة بنفسي',rz_choose:'اختر هذه العلبة',rz_label:'علبة جاهزة'}
 };
 function rzTxt(k){return TRANS[currentLang][k]||RZ_TXT[currentLang][k];}
 function getReadyBoxes(){
@@ -2045,15 +2025,11 @@ function addReadyBox(i){
 }
 
 /* after validating: banner, confetti, go to the order form */
-function finishCoffret(lines){
+function finishCoffret(){
   const t=TRANS[currentLang];
-  document.getElementById('choco_transfer_banner').style.display='block';
-  document.getElementById('banner_title_txt').textContent=t.banner_title_choco;
-  document.getElementById('banner_detail_txt').innerHTML=`${t.banner_detail_choco}<br><strong style="color:var(--gold2);">${lines.join('<br>')}</strong>`;
   updateCartUI();
   confetti({particleCount:160,spread:130,origin:{y:.6},colors:['#c9993a','#e8c86d','#1a0a00','#27ae60']});
-  showChocoToast(t.choco_added,false);
-  checkoutTimer=setTimeout(showCheckout,900);
+  showCheckout();
 }
 
 function renderBoxSizes(){
@@ -2119,44 +2095,10 @@ function counterNext(){
   const n=boxes.length;
   for(let k=1;k<=n;k++){const i=(curBox+k)%n;if(boxTotal(boxes[i])!==boxes[i].size){switchBox(i);scrollToBuilder();return;}}
 }
-function renderRecap(){
-  const t=TRANS[currentLang],pl=pieceLabel();
-  let html='',orig=0,sav=0,fin=0;const pcts=new Set();
-  boxes.forEach((bx,i)=>{
-    const p=getPricing(bx);orig+=p.base+p.extras;sav+=p.savings;fin+=p.final;if(p.discount>0)pcts.add(Math.round(p.discount*100));
-    if(boxes.length>1)html+=`<div class="recap-box-head">${t.recap_box_lbl} ${i+1} · ${bx.size} ${pl}${p.discount>0?` (-${Math.round(p.discount*100)}%)`:''}</div>`;
-    html+=p.items.map(c=>{const qty=bx.q[c.id];return `<div class="recap-item"><img class="recap-thumb" src="${c.img}" alt="${c.name}"><div class="recap-info"><div class="recap-name">${c.name}</div><div class="recap-qty">${qty} × ${c.price_per} DA</div></div><div class="recap-sub-total">${(qty*c.price_per).toLocaleString()} DA</div></div>`;}).join('');
-    if(p.ready){
-      const r=p.ready;
-      html+=`<div class="recap-item">${r.photo?photoHtml(r.photo,loc(r),'recap-thumb'):'<span class="recap-thumb" style="display:flex;align-items:center;justify-content:center;">🎁</span>'}<div class="recap-info"><div class="recap-name">${rzTxt('rz_label')} : ${esc(loc(r))}</div><div class="recap-qty">${esc(readyDesc(r))}</div></div><div class="recap-sub-total">${p.base.toLocaleString()} DA</div></div>`;
-    }
-    const chosen=p.chosen;
-    if(chosen){
-      const photo=boxPhoto(chosen);
-      html+=`<div class="recap-item">${photo?photoHtml(photo,loc(chosen.type),'recap-thumb'):'<span class="recap-thumb" style="display:flex;align-items:center;justify-content:center;">🎁</span>'}<div class="recap-info"><div class="recap-name">${t.bx_recap_box} : ${esc(loc(chosen.type))}</div><div class="recap-qty">${chosen.color?esc(loc(chosen.color)):''}</div></div><div class="recap-sub-total">${chosen.price?`${chosen.price.toLocaleString()} DA`:''}</div></div>`;
-      if(chosen.custom)html+=`<div class="recap-item"><span class="recap-thumb" style="display:flex;align-items:center;justify-content:center;">✍️</span><div class="recap-info"><div class="recap-name">${t.bx_recap_text}</div><div class="recap-qty" style="overflow-wrap:anywhere;">“${esc(chosen.text)}”</div></div><div class="recap-sub-total">${chosen.customPrice?`${chosen.customPrice.toLocaleString()} DA`:''}</div></div>`;
-    }
-  });
-  document.getElementById('recap_title').textContent=boxes.length>1?`🍫 ${boxes.length} ${t.recap_boxes_lbl}`:`🍫 ${t.recap_box_lbl} ${boxes[0].size} ${pl}`;
-  document.getElementById('recap_list').innerHTML=html;
-  (()=>{const n=document.getElementById('recap_box_note'),m=boxSkippedNote();if(n){n.textContent=m;n.style.display=m?'block':'none';}})();
-  document.getElementById('recap_orig_wrap').style.display=sav>0?'block':'none';
-  if(sav>0){
-    document.getElementById('recap_orig_val').textContent=`${orig.toLocaleString()} DA`;
-    document.getElementById('recap_disc_row').style.display='flex';
-    document.getElementById('recap_disc_lbl').textContent=pcts.size===1?`🎉 -${[...pcts][0]}%`:`🎉 ${t.sum_discount_lbl}`;
-    document.getElementById('recap_disc_amt').textContent=`-${sav.toLocaleString()} DA`;
-  }else document.getElementById('recap_disc_row').style.display='none';
-  document.getElementById('recap_total_val').textContent=`${fin.toLocaleString()} DA`;
-}
-let coffretBusy=false;
+/* step 4 = put the box(es) in the cart and open the order form straight away */
 function validateCoffret(){
-  if(coffretBusy)return;
-  if(boxes.some(b=>boxTotal(b)!==b.size||boxError(b))){chocoGoToStep(4);return;}
-  coffretBusy=true;setTimeout(()=>coffretBusy=false,1600);
   const t=TRANS[currentLang],pl=pieceLabel();
   cart=cart.filter(x=>!draftIds.includes(x.id));draftIds=[];
-  let totalAll=0;const lines=[];
   boxes.forEach((bx,i)=>{
     const {ready,items,base,discount,chosen,extras,final}=getPricing(bx);
     const itemsStr=ready?`${rzTxt('rz_label')}: ${loc(ready)}${readyDesc(ready)?' ('+readyDesc(ready)+')':''}`:items.map(c=>`${bx.q[c.id]}x ${c.name}`).join(', ');
@@ -2170,10 +2112,9 @@ function validateCoffret(){
     const short=itemsStr.length>80?itemsStr.slice(0,80)+'…':itemsStr;
     draftIds.push(Date.now()+i);
     cart.push({id:draftIds[i],variantKey:`choco_box_${bx.size}_${Date.now()}_${i}`,productId:'choco_box',name:`🍫 ${boxLabel}${discInfo}`,variantName:[...parts,short].join(' · '),details:[...parts,itemsStr].join(' | '),variant:`box_${bx.size}`,qty:1,price:final,originalPrice:discount>0?base+extras:null,isChocoBox:true});
-    totalAll+=final;lines.push(`${boxLabel} — ${final.toLocaleString()} DA<br><small style="opacity:.6;">${esc([...parts,itemsStr].join(' · '))}</small>`);
   });
   fbq('track','AddToCart',{value:2.9,currency:'DZD',content_type:'product',content_ids:['choco_box'],contents:[{id:'choco_box',quantity:boxes.length}]});
-  finishCoffret(lines);
+  finishCoffret();
 }
 function spawnParticle(id){
   const card=document.getElementById('cccard_'+id);if(!card)return;
