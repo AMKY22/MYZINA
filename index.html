@@ -662,6 +662,17 @@ body:has(#sale_banner[style*="block"]) .lang-switch{top:62px;}
 #shipping_info_box{margin-bottom:1.2rem;}
 @media(max-width:768px){#step1_foot.sticky{bottom:calc(var(--tab-h) + env(safe-area-inset-bottom));}}
 #custom_wrap{display:block;margin:0 auto 1rem;max-width:740px;}
+body.building #coffret~*:not(#tabbar):not(#cart_bar):not(#modal_bg):not(#notif):not(#choco_toast):not(#mz_welcome):not(.flyer){display:none!important;}
+.box-photo{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;}
+.box-card.has-photo{padding:.8rem .8rem 1rem;justify-content:flex-start;}
+.box-card.has-photo .box-num{font-size:2rem;}
+.box-price{font-family:'Josefin Sans',sans-serif;font-weight:700;color:var(--gold2);font-size:1.05rem;}
+#step1_foot.sticky .plan-list{padding-top:4px;}
+.plan-pic{position:relative;flex:none;width:62px;height:62px;margin:6px 4px 0;}
+.plan-pic img,.plan-pic i{width:100%;height:100%;border-radius:12px;object-fit:cover;border:2px solid var(--gold2);display:flex;align-items:center;justify-content:center;background:#2d0202;color:var(--gold2);font:700 1.4rem 'Josefin Sans',sans-serif;}
+.plan-pic b{position:absolute;bottom:-4px;inset-inline-start:-4px;background:var(--burg);color:#fff;border-radius:9px;font-size:.68rem;padding:0 6px;}
+.plan-pic button{position:absolute;top:-8px;inset-inline-end:-8px;width:28px;height:28px;border-radius:50%;border:0;background:#000;color:var(--gold2);cursor:pointer;font-size:.75rem;}
+.plan-pic.flyer{position:fixed;margin:0;z-index:9999;pointer-events:none;}
 </style>
 <script>
 /* myzina.org currently shows this site inside a frame, which makes phones use the computer view.
@@ -1282,7 +1293,7 @@ async function loadData(){
   ['fr','ar'].forEach(l=>{
     CHOCO_DATA[l]={
       chocolates:d.chocolates.chocolates.map(c=>({id:c.id,name:c['name_'+l]||c.name_fr,desc:c['desc_'+l]||c.desc_fr,img:c.img,price_per:c.price})),
-      box_sizes:[...d.chocolates.box_sizes].filter(b=>b.size>0).sort((a,b)=>a.size-b.size).map(b=>({size:b.size,label:b['label_'+l]||b.label_fr||(l==='ar'?'قطعة':'pièces'),badge:b['badge_'+l]??b.badge_fr??'',discount:(b.discount_percent||0)/100})),
+      box_sizes:[...d.chocolates.box_sizes].filter(b=>b.size>0).sort((a,b)=>a.size-b.size).map(b=>({size:b.size,label:b['label_'+l]||b.label_fr||(l==='ar'?'قطعة':'pièces'),badge:b['badge_'+l]??b.badge_fr??'',discount:(b.discount_percent||0)/100,img:b.img||'',fee:Math.max(0,Number(b.box_price)||0),showPrice:!!b.show_price})),
       custom:(cb=>({enabled:!!cb.enabled,min:Number(cb.min)||31,max:Number(cb.max)||200,discount:(Number(cb.discount_percent)||0)/100}))(d.chocolates.custom_box||{})
     };
   });
@@ -1500,6 +1511,7 @@ function toggleLang(){
 function scrollToBuilder(){document.getElementById('coffret').scrollIntoView({behavior:'smooth'});}
 function openChocoPage(){scrollToBuilder();}
 function scrollToAnchor(id){
+  if(!(id==='commande'&&chocoStep===5))setBuilding(false);
   if(id==='commande'&&chocoStep===5)id='coffret';
   const el=document.getElementById(id);if(el)el.scrollIntoView({behavior:'smooth'});
 }
@@ -1658,6 +1670,7 @@ function sizeDiscount(size){
   const d=CHOCO_DATA[currentLang],s=d.box_sizes.find(b=>b.size===size);
   return s?s.discount:(d.custom&&d.custom.enabled?d.custom.discount:0);
 }
+function sizeInfo(size){return CHOCO_DATA[currentLang].box_sizes.find(b=>b.size===size);}
 function getPricing(bx){
   const ready=getReady(bx);
   const items=ready?[]:CHOCO_DATA[currentLang].chocolates.filter(c=>(bx.q[c.id]||0)>0);
@@ -1665,7 +1678,8 @@ function getPricing(bx){
   const discount=ready?0:sizeDiscount(bx.size),savings=Math.round(base*discount);
   const chosen=getChosenBox(bx);
   const extras=chosen?chosen.price+chosen.customPrice:0;
-  return {ready,items,base,discount,savings,chosen,extras,final:base-savings+extras};
+  const fee=ready?0:(sizeInfo(bx.size)?.fee||0); /* price of the box itself */
+  return {ready,items,base,discount,savings,chosen,extras:extras+fee,fee,final:base-savings+extras+fee};
 }
 
 /* PRODUCTS */
@@ -1924,11 +1938,26 @@ function syncBoxes(){
   boxes=plan.map((s,i)=>boxes[i]&&boxes[i].size===s?boxes[i]:blankBox(s));
   if(curBox>=boxes.length)curBox=0;
 }
-function addPlan(size){
+/* once something is picked, only the box builder stays on the page */
+function setBuilding(on){document.body.classList.toggle('building',on);}
+function flyToStrip(card){
+  const to=document.querySelector('#plan_list .plan-pic:last-child');
+  if(!card||!to||!card.from.width||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  to.scrollIntoView({block:'nearest',inline:'nearest'});
+  const a=card.from,b=to.getBoundingClientRect(),el=to.cloneNode(true);
+  el.querySelectorAll('button,b').forEach(x=>x.remove());el.className='plan-pic flyer';
+  const side=Math.min(a.width,a.height),x=a.left+(a.width-side)/2,y=a.top+(a.height-side)/2;
+  el.style.cssText=`left:${x}px;top:${y}px;width:${side}px;height:${side}px;`;
+  document.body.appendChild(el);to.style.visibility='hidden';
+  const done=()=>{el.remove();to.style.visibility='';};
+  el.animate([{transform:'none',opacity:1},{transform:`translate(${b.left+b.width/2-x-side/2}px,${b.top+b.height/2-y-side/2}px) scale(${b.width/side})`,opacity:.9}],{duration:650,easing:'cubic-bezier(.5,-.2,.3,1)'}).onfinish=done;
+}
+function addPlan(size,src){
+  const from=src&&{from:src.getBoundingClientRect()};
   const t=TRANS[currentLang];
   if(plan.length>=10){showChocoToast(t.plan_max,true);return;}
   plan.push(size);document.getElementById('c_err1').style.display='none';renderBoxSizes();
-  showChocoToast(`${t.recap_box_lbl} ${plan.length} · ${size} ${pieceLabel()}`,false);
+  flyToStrip(from);
 }
 function removePlan(i){plan.splice(i,1);if(i<boxes.length)boxes.splice(i,1);curBox=0;renderBoxSizes();}
 function addCustomPlan(){
@@ -1998,7 +2027,7 @@ function readyCard(r,onclick,selected){
 function renderReadyFirst(){
   const el=document.getElementById('ready_first'),list=getReadyBoxes();
   el.style.display=list.length?'block':'none';
-  el.innerHTML=list.length?`<div class="rz-head">${esc(rzTxt('rz_heading'))}</div><div class="rz-grid">${list.map((r,i)=>readyCard(r,`addReadyBox(${i})`,false)).join('')}</div>`:'';
+  el.innerHTML=list.length?`<div class="rz-head">${esc(rzTxt('rz_heading'))}</div><div class="rz-grid">${list.map((r,i)=>readyCard(r,`addReadyBox(${i},this)`,false)).join('')}</div>`:'';
 }
 /* step 2: "make my own" + the ready boxes of the current size */
 function renderReadyPick(){
@@ -2016,14 +2045,15 @@ function pickReady(i){
   document.getElementById('c_err2').style.display='none';
   renderChocoCards();
 }
-function addReadyBox(i){
+function addReadyBox(i,src){
+  const card=src&&(src.closest('.bx-card')||src),from=card&&{from:card.getBoundingClientRect()};
   const r=getReadyBoxes()[i];if(!r)return;
   if(plan.length>=10){showChocoToast(TRANS[currentLang].plan_max,true);return;}
   plan.push(money(r.size));syncBoxes();
   boxes[boxes.length-1].ready=readyKey(r);
   document.getElementById('c_err1').style.display='none';
   renderBoxSizes();
-  showChocoToast(`${loc(r)} ✓`,false);
+  flyToStrip(from);
 }
 
 /* after validating: banner, confetti, go to the order form */
@@ -2039,13 +2069,17 @@ function renderBoxSizes(){
   if(plan.length)syncBoxes();
   const data=CHOCO_DATA[currentLang],t=TRANS[currentLang];
   const count=s=>plan.filter(x=>x===s).length;
-  let html=data.box_sizes.map(b=>`<div class="box-card${count(b.size)?' selected':''}" onclick="addPlan(${b.size})">${b.badge?`<span class="box-badge">${b.badge}</span>`:''}<span class="box-check">×${count(b.size)}</span><div class="box-num">${b.size}</div><div class="box-label">${b.label}</div>${b.discount>0?`<div class="box-discount-pill">-${Math.round(b.discount*100)}%</div>`:''}</div>`).join('');
+  let html=data.box_sizes.map(b=>`<div class="box-card${b.img?' has-photo':''}${count(b.size)?' selected':''}" onclick="addPlan(${b.size},this)">${b.badge?`<span class="box-badge">${b.badge}</span>`:''}<span class="box-check">×${count(b.size)}</span>${b.img?`<img class="box-photo" src="${esc(b.img)}" alt="">`:''}<div class="box-num">${b.size}</div><div class="box-label">${b.label}</div>${b.showPrice?`<div class="box-price">${b.fee>0?b.fee.toLocaleString()+' DA':(currentLang==='ar'?'العلبة مجانية':'Boîte offerte')}</div>`:''}${b.discount>0?`<div class="box-discount-pill">-${Math.round(b.discount*100)}%</div>`:''}</div>`).join('');
   const c=data.custom;
   document.getElementById('custom_wrap').innerHTML=c&&c.enabled?`<div class="box-card box-custom"><label class="bx-label" for="cz_input">${t.cz_lbl.replace('{min}',c.min).replace('{max}',c.max)}</label>${c.discount>0?`<span class="box-discount-pill">-${Math.round(c.discount*100)}%</span>`:''}<input type="number" id="cz_input" inputmode="numeric" min="${c.min}" max="${c.max}" placeholder="${c.min}+"><button type="button" class="cz-add" onclick="addCustomPlan()">${t.cz_add}</button></div>`:'';
   document.getElementById('box_grid_container').innerHTML=html;
   document.getElementById('step1_foot').classList.toggle('sticky',plan.length>0);
   document.getElementById('step1_next_btn').textContent=allFull()?t.cnt_next:t.cp1_next;
-  document.getElementById('plan_list').innerHTML=plan.length?`<span class="bx-label">${t.plan_lbl}</span>`+plan.map((s,i)=>`<span class="plan-chip">${t.recap_box_lbl} ${i+1} · ${s} ${pieceLabel()}${getReady(boxes[i])?' · '+esc(loc(getReady(boxes[i]))):''}<button type="button" onclick="removePlan(${i})" aria-label="✕">✕</button></span>`).join(''):'';
+  document.getElementById('plan_list').innerHTML=plan.map((n,i)=>{
+    const r=getReady(boxes[i]),img=r?r.photo:sizeInfo(n)?.img,name=`${t.recap_box_lbl} ${n} ${pieceLabel()}`;
+    return `<span class="plan-pic" title="${esc(name)}">${img?`<img src="${esc(img)}" alt="${esc(name)}">`:`<i>${n}</i>`}<b>${n}</b><button type="button" onclick="removePlan(${i})" aria-label="✕">✕</button></span>`;
+  }).join('');
+  setBuilding(plan.length>0);
 }
 function renderChocoCards(){
   const data=CHOCO_DATA[currentLang],bx=curB(),q=bx?bx.q:{};
@@ -2105,7 +2139,7 @@ function validateCoffret(){
   const t=TRANS[currentLang],pl=pieceLabel();
   cart=cart.filter(x=>!draftIds.includes(x.id));draftIds=[];
   boxes.forEach((bx,i)=>{
-    const {ready,items,base,discount,chosen,extras,final}=getPricing(bx);
+    const {ready,items,base,discount,chosen,extras,fee,final}=getPricing(bx);
     const itemsStr=ready?`${rzTxt('rz_label')}: ${loc(ready)}${readyDesc(ready)?' ('+readyDesc(ready)+')':''}`:items.map(c=>`${bx.q[c.id]}x ${c.name}`).join(', ');
     const boxLabel=`${t.recap_box_lbl} ${bx.size} ${pl}`;
     const discInfo=discount>0?` (-${Math.round(discount*100)}%)`:'';
@@ -2114,10 +2148,11 @@ function validateCoffret(){
       parts.push(`${t.bx_recap_box}: ${loc(chosen.type)}${chosen.color?' – '+loc(chosen.color):''}`);
       if(chosen.custom)parts.push(`${t.bx_recap_text}: “${chosen.text}”`);
     }
+    if(fee>0)parts.push(`${currentLang==='ar'?'سعر العلبة':'Prix de la boîte'}: ${fee} DA`);
     const short=itemsStr.length>80?itemsStr.slice(0,80)+'…':itemsStr;
     draftIds.push(Date.now()+i);
     cart.push({id:draftIds[i],variantKey:`choco_box_${bx.size}_${Date.now()}_${i}`,productId:'choco_box',name:`🍫 ${boxLabel}${discInfo}`,variantName:[...parts,short].join(' · '),details:[...parts,itemsStr].join(' | '),variant:`box_${bx.size}`,qty:1,price:final,originalPrice:discount>0?base+extras:null,isChocoBox:true,shown:parts.join(' · '),
-      photo:ready?ready.photo:(chosen?boxPhoto(chosen):''),
+      photo:ready?ready.photo:((chosen&&boxPhoto(chosen))||sizeInfo(bx.size)?.img||''),
       thumbs:ready?[]:items.map(c=>({img:c.img,name:c.name,qty:bx.q[c.id]}))});
   });
   fbq('track','AddToCart',{value:2.9,currency:'DZD',content_type:'product',content_ids:['choco_box'],contents:[{id:'choco_box',quantity:boxes.length}]});
