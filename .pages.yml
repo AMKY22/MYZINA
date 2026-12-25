@@ -127,10 +127,12 @@ content:
       - { name: font_ar_file, label: "Police arabe : votre fichier (remplace le nom Google)", type: file, options: { media: fonts } }
       - { name: font_fr_google, label: "Police française : nom Google Fonts (ex Poppins) — vide = police actuelle", type: string }
       - { name: font_fr_file, label: "Police française : votre fichier (remplace le nom Google)", type: file, options: { media: fonts } }
+      - { name: gps_required, label: "Formulaire : localisation GPS obligatoire / الموقع إجباري", type: boolean }
+      - { name: ga_id, label: "Google Analytics : ID de mesure (G-XXXXXXXXXX), vide = désactivé", type: string }
       - { name: site_title, label: Titre du site (onglet Google), type: string }
       - { name: meta_description, label: Description Google, type: text }
-      - { name: phone_display, label: Téléphone affiché (ex +213 793 00 57 12), type: string }
-      - { name: whatsapp_number, label: "Numéro WhatsApp (chiffres seulement, ex 213793005712)", type: string }
+      - { name: phone_display, label: Téléphone affiché (ex +213 553 60 48 49), type: string }
+      - { name: whatsapp_number, label: "Numéro WhatsApp (chiffres seulement, ex 213553604849)", type: string }
       - { name: email, label: Email, type: string }
       - { name: address_fr, label: Adresse (Français), type: string }
       - { name: address_ar, label: العنوان (عربي), type: string }
