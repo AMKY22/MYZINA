@@ -1734,6 +1734,7 @@ window.openProduct=function(id){const p=CATALOG.find(x=>x.id===id);if(!p)return;
 
 function openModal(p,si){
   fbq('track','ViewContent',{value:2.9,currency:'DZD',content_type:'product',content_ids:[p.id],content_name:p.fr});
+  track('view_item',{items:[{item_id:p.id,item_name:p.fr}]});
   document.getElementById('m_name').textContent=p[currentLang]||p.fr;
   document.getElementById('m_qty_val').value=MIN_QTY;
   buildVariantNav(p,si);
@@ -1813,6 +1814,7 @@ function addToCart(){
   if(ex)ex.qty+=currentSel.qty;
   else cart.push({id:Date.now(),variantKey:vk,productId:p.id,name:p[currentLang]||p.fr,variantName:v[currentLang]||v.fr,variant:v.key,qty:currentSel.qty,price:up,thumb:v.img||p.img,originalPrice:v.prix_promo?v.prix:null});
   fbq('track','AddToCart',{value:2.9,currency:'DZD',content_type:'product',content_ids:[p.id],contents:[{id:p.id,quantity:currentSel.qty}]});
+  track('add_to_cart',{currency:'DZD',value:up*currentSel.qty,items:[{item_id:p.id,item_name:p.fr,item_variant:v.fr,price:Number(up),quantity:currentSel.qty}]});
   confetti({particleCount:80,spread:90,origin:{y:.75},colors:['#c9993a','#e8c86d','#fff','#4a0404']});
   closeModal();updateCartUI();showNotif(currentLang==='fr'?'✓ Ajouté !':'✓ تمت الإضافة!');
 }
@@ -2201,6 +2203,8 @@ function validateCoffret(){
       thumbs:ready?[]:items.map(c=>({img:c.img,name:c.name,qty:bx.q[c.id]}))});
   });
   fbq('track','AddToCart',{value:2.9,currency:'DZD',content_type:'product',content_ids:['choco_box'],contents:[{id:'choco_box',quantity:boxes.length}]});
+  const added=cart.filter(x=>draftIds.includes(x.id));
+  track('add_to_cart',{currency:'DZD',value:added.reduce((s,x)=>s+x.price*x.qty,0),items:added.map(x=>({item_id:'choco_box',item_name:'Coffret chocolat',item_variant:x.variant,price:x.price,quantity:x.qty}))});
   finishCoffret();
 }
 function spawnParticle(id){
