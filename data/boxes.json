@@ -7,14 +7,16 @@
       "size": 22,
       "photo": "images/Box 22 ready.webp",
       "price": 2200,
-      "hidden": false
+      "hidden": false,
+      "name_ar": "علبة 22 قطعة"
     },
     {
       "name_fr": "Coeur 7 pieces ",
       "size": 7,
       "photo": "images/BOX HEART to convert_result.webp",
       "price": 700,
-      "hidden": false
+      "hidden": false,
+      "name_ar": "علبة قلب 7 قطع"
     }
   ],
   "custom_text_max": 40,

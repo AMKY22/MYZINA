@@ -3,8 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
-<title>MyZina – Gâteaux Traditionnels Algériens</title>
-<meta name="description" content="Pâtisserie traditionnelle algérienne artisanale. Makrout, Baklawa, Tcherek, Sablés, Coffrets Chocolats.">
+<title>MyZina – حلويات جزائرية تقليدية | Gâteaux Traditionnels Algériens</title>
+<meta name="description" content="حلويات جزائرية تقليدية مصنوعة يدوياً في المرادية، الجزائر العاصمة: مقروط، بقلاوة، تشاراك وعلب شوكولاطة. Pâtisserie traditionnelle algérienne artisanale à Alger.">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Bakery", "name": "MyZina", "telephone": "+213553604849", "email": "gateauxmyzina@gmail.com", "address": {"@type": "PostalAddress", "streetAddress": "El Mouradia", "addressLocality": "Alger", "addressCountry": "DZ"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Playfair+Display:ital,wght@0,500;0,700;0,900;1,500;1,700&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Cairo:wght@400;600;700;900&family=Josefin+Sans:wght@600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com"></script>
@@ -673,6 +674,7 @@ body.building #coffret~*:not(#tabbar):not(#cart_bar):not(#modal_bg):not(#notif):
 .plan-pic b{position:absolute;bottom:-4px;inset-inline-start:-4px;background:var(--burg);color:#fff;border-radius:9px;font-size:.68rem;padding:0 6px;}
 .plan-pic button{position:absolute;top:-8px;inset-inline-end:-8px;width:28px;height:28px;border-radius:50%;border:0;background:#000;color:var(--gold2);cursor:pointer;font-size:.75rem;}
 .plan-pic.flyer{position:fixed;margin:0;z-index:9999;pointer-events:none;}
+label.req::after{content:' *';}
 </style>
 <script>
 /* myzina.org currently shows this site inside a frame, which makes phones use the computer view.
@@ -1301,6 +1303,8 @@ async function loadData(){
 function applySettings(){
   const S=SETTINGS,l=currentLang;
   if(S.site_title)document.title=S.site_title;
+  document.querySelector('[data-key="lbl_address"]').classList.toggle('req',!!S.gps_required);
+  startAnalytics(S.ga_id);
   const md=document.querySelector('meta[name="description"]');if(md&&S.meta_description)md.setAttribute('content',S.meta_description);
   const wa=document.getElementById('wa_float');if(wa)wa.href='https://wa.me/'+S.whatsapp_number;
   const tw=document.getElementById('tab_wa');if(tw)tw.href='https://wa.me/'+S.whatsapp_number;
@@ -1872,6 +1876,29 @@ function showNotif(msg){
   clearTimeout(n._t);n._t=setTimeout(()=>n.classList.remove('show'),3200);
 }
 
+/* TRACKING: which step people reach. Never send anything they type. */
+let gaStarted=false;
+function startAnalytics(id){
+  id=String(id||'').trim();
+  if(gaStarted||EDIT_PREVIEW||window.MZ_FRAMED||!/^G-[A-Z0-9]+$/i.test(id))return;
+  gaStarted=true;
+  window.dataLayer=window.dataLayer||[];
+  window.gtag=function(){dataLayer.push(arguments);};
+  gtag('js',new Date());gtag('config',id);
+  const s=document.createElement('script');s.async=true;s.src='https://www.googletagmanager.com/gtag/js?id='+id;document.head.appendChild(s);
+}
+function track(name,data){if(window.gtag&&!EDIT_PREVIEW)gtag('event',name,data||{});}
+(function(){
+  const box=document.getElementById('order_container'),form=document.getElementById('order_form');
+  let opened=false,typed=false;
+  new IntersectionObserver(es=>{
+    if(opened||!cart.length||!es.some(x=>x.isIntersecting))return;
+    opened=true;track('begin_checkout');fbq('track','InitiateCheckout');
+  },{threshold:.15}).observe(box);
+  form.addEventListener('input',()=>{if(typed||!cart.length)return;typed=true;track('order_form_typing');fbq('trackCustom','FormStart');});
+  form.addEventListener('invalid',e=>track('order_field_missing',{field:e.target.id}),true);
+})();
+
 /* ORDER SUBMIT */
 async function handleOrder(e){
   e.preventDefault();
@@ -1879,8 +1906,9 @@ async function handleOrder(e){
   const t=TRANS[currentLang];
   if(cart.length===0){alert(t.cart_empty_alert);return;}
   const zone=getSelectedZone(),address=document.getElementById('f_address').value.trim();
-  if(deliveryMode==='livraison'&&(!zone||!address)){
-    alert(currentLang==='ar'?'يرجى اختيار الولاية وإدخال العنوان':'Veuillez choisir la wilaya et saisir l’adresse.');
+  if(deliveryMode==='livraison'&&(!zone||(SETTINGS.gps_required&&!address))){
+    track('order_field_missing',{field:zone?'gps':'zone'});
+    alert(!zone?(currentLang==='ar'?'يرجى اختيار الولاية':'Veuillez choisir la wilaya.'):(currentLang==='ar'?'يرجى إدخال موقعك (GPS)':'Veuillez saisir votre localisation GPS.'));
     document.getElementById(zone?'f_address':'f_wilaya').focus();
     return;
   }
@@ -1894,7 +1922,7 @@ async function handleOrder(e){
     fd.set('Mode_Livraison',deliveryMode==='livraison'?'Livraison à domicile':'Retrait en boutique');
     if(deliveryMode==='livraison'){
       fd.set('Zone_Livraison',zone?loc(zone,'fr'):'');
-      fd.set('Adresse',address);
+      fd.set('Adresse',address||'Pas de GPS : à demander sur WhatsApp');
       fd.set('Frais_Livraison',`${lastShipping} DA`);
     }
     const r=await fetch('https://formspree.io/f/mbgyypjv',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(Object.fromEntries(fd.entries()))});
@@ -1910,6 +1938,7 @@ async function handleOrder(e){
         if(nm.length>1)ud.ln=nm.slice(1).join(' ');
         fbq('init','3381119602086135',ud);
         fbq('track','Lead',{value:29,currency:'DZD'});
+        track('order_sent',{value:lastTotalFinal,currency:'DZD'});
       }catch(_){}
       try{confetti({particleCount:180,spread:130,origin:{y:.5},colors:['#c9993a','#e8c86d','#fff','#4a0404','#27ae60']});}catch(_){}
       msg.innerHTML=`<span style="color:var(--burg);">${t.msg_ok}</span>`;
@@ -1940,17 +1969,33 @@ function syncBoxes(){
 }
 /* once something is picked, only the box builder stays on the page */
 function setBuilding(on){document.body.classList.toggle('building',on);}
+/* Flight to the chosen strip: wind-up (anticipation), curved path (arc), slow in / slow out, small landing bounce */
 function flyToStrip(card){
   const to=document.querySelector('#plan_list .plan-pic:last-child');
   if(!card||!to||!card.from.width||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
   to.scrollIntoView({block:'nearest',inline:'nearest'});
   const a=card.from,b=to.getBoundingClientRect(),el=to.cloneNode(true);
   el.querySelectorAll('button,b').forEach(x=>x.remove());el.className='plan-pic flyer';
-  const side=Math.min(a.width,a.height),x=a.left+(a.width-side)/2,y=a.top+(a.height-side)/2;
-  el.style.cssText=`left:${x}px;top:${y}px;width:${side}px;height:${side}px;`;
+  const size=Math.min(96,a.width,a.height),sx=a.left+a.width/2,sy=a.top+a.height/2,ex=b.left+b.width/2,ey=b.top+b.height/2;
+  el.style.cssText=`left:${sx-size/2}px;top:${sy-size/2}px;width:${size}px;height:${size}px;`;
   document.body.appendChild(el);to.style.visibility='hidden';
-  const done=()=>{el.remove();to.style.visibility='';};
-  el.animate([{transform:'none',opacity:1},{transform:`translate(${b.left+b.width/2-x-side/2}px,${b.top+b.height/2-y-side/2}px) scale(${b.width/side})`,opacity:.9}],{duration:650,easing:'cubic-bezier(.5,-.2,.3,1)'}).onfinish=done;
+  /* arc bulges toward the side of the screen the item is on, away from the other choices */
+  const side=sx>innerWidth/2?1:-1,clamp=x=>Math.max(size/2,Math.min(innerWidth-size/2,x));
+  const wx=clamp(sx+side*18),wy=Math.max(size/2,sy-48);      /* top of the wind-up */
+  const cx=clamp(side>0?Math.max(sx,ex)+110:Math.min(sx,ex)-110),cy=wy-30; /* curve control point */
+  const end=b.width/size,W=.26,N=48,frames=[];
+  const out=p=>1-Math.pow(1-p,3),inOut=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
+  for(let i=0;i<=N;i++){
+    const t=i/N;let x,y,k,o;
+    if(t<=W){const p=out(t/W);x=sx+(wx-sx)*p;y=sy+(wy-sy)*p;k=1+.08*p;o=.95-.15*p;}
+    else{const p=inOut((t-W)/(1-W)),q=1-p;
+      x=q*q*wx+2*q*p*cx+p*p*ex;y=q*q*wy+2*q*p*cy+p*p*ey;k=1.08+(end-1.08)*p;o=.8-.1*Math.sin(Math.PI*p)+.15*p*p;}
+    frames.push({offset:t,opacity:o,transform:`translate(${x-sx}px,${y-sy}px) scale(${k})`});
+  }
+  el.animate(frames,{duration:900,fill:'forwards'}).onfinish=()=>{
+    el.remove();to.style.visibility='';
+    to.animate([{transform:'scale(1)'},{transform:'scale(1.18,.86)'},{transform:'scale(.94,1.06)'},{transform:'scale(1)'}],{duration:300,easing:'ease-out'});
+  };
 }
 function addPlan(size,src){
   const from=src&&{from:src.getBoundingClientRect()};

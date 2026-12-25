@@ -1,6 +1,6 @@
 {
-  "site_title": "MyZina – Gâteaux Traditionnels Algériens",
-  "meta_description": "Pâtisserie traditionnelle algérienne artisanale. Makrout, Baklawa, Tcherek, Sablés, Coffrets Chocolats.",
+  "site_title": "MyZina – حلويات جزائرية تقليدية | Gâteaux Traditionnels Algériens",
+  "meta_description": "حلويات جزائرية تقليدية مصنوعة يدوياً في المرادية، الجزائر العاصمة: مقروط، بقلاوة، تشاراك وعلب شوكولاطة. Pâtisserie traditionnelle algérienne artisanale à Alger.",
   "phone_display": "+213 553 60 48 49",
   "whatsapp_number": "213553604849",
   "email": "gateauxmyzina@gmail.com",
@@ -18,5 +18,7 @@
   "font_ar_google": "",
   "font_ar_file": "",
   "font_fr_google": "",
-  "font_fr_file": ""
+  "font_fr_file": "",
+  "gps_required": false,
+  "ga_id": ""
 }
