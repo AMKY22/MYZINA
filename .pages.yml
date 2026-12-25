@@ -94,6 +94,9 @@ content:
           - { name: badge_fr, label: Badge FR (vide = aucun), type: string }
           - { name: label_ar, label: Libellé AR, type: string }
           - { name: badge_ar, label: Badge AR, type: string }
+          - { name: img, label: "Photo de la boîte / صورة العلبة", type: image }
+          - { name: box_price, label: "Prix de la boîte en DA (0 = gratuite) / سعر العلبة", type: number }
+          - { name: show_price, label: "Afficher le prix sur la carte / إظهار السعر", type: boolean }
       - name: custom_box
         label: "Quantité libre (le client choisit son nombre, ex 30+)"
         type: object
